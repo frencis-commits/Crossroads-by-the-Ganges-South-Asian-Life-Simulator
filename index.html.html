@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>恆河畔的十字路口：南亞人生模擬器（高難度版）</title>
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React 18 & Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Lucide Icons UMD -->
+  <script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6edd9;
+      --card: #fffaeb;
+      --card-sub: #efe3c8;
+      --ink: #2a2118;
+      --ink-muted: #5c4c3a;
+      --indigo: #2b3a7a;
+      --saf: #b85200;
+      --edge: #d1b88a;
+      --good: #2f6b3a;
+      --bad: #9c2f23;
+      --shadow: 0 10px 30px rgba(42, 33, 24, 0.12);
+    }
+    html.dark {
+      --bg: #141a33;
+      --card: #1f2748;
+      --card-sub: #18203c;
+      --ink: #f3e8d0;
+      --ink-muted: #c2b69f;
+      --indigo: #aab6f0;
+      --saf: #f29a45;
+      --edge: #39467a;
+      --good: #5eb86e;
+      --bad: #f06e60;
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans TC', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      background-image: radial-gradient(var(--edge) 0.6px, transparent 0.6px);
+      background-size: 24px 24px;
+    }
+    .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+    .theme-card {
+      background-color: var(--card);
+      border: 1px solid var(--edge);
+      box-shadow: var(--shadow);
+    }
+    .theme-sub {
+      background-color: var(--card-sub);
+      border: 1px solid var(--edge);
+    }
+    .theme-btn-primary {
+      background-color: var(--saf);
+      color: #fff;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .theme-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .theme-btn-secondary {
+      background-color: var(--indigo);
+      color: #fff;
+    }
+    html.dark .theme-btn-secondary { color: #141a33; }
+    .crisis-pulse {
+      animation: crisisGlow 1.5s infinite;
+      border-color: var(--bad) !important;
+    }
+    @keyframes crisisGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(156, 47, 35, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(156, 47, 35, 0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.35s ease forwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .crisis-pulse, .animate-fade-in { animation: none !important; transition: none !important; }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--edge); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // ------------------------------------------------------------------
+    // Icon wrapper using Lucide UMD (lucide.icons)
+    // ------------------------------------------------------------------
+    const Ic = ({ name, size = 18, className = "" }) => {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (!ref.current || !window.lucide || !window.lucide.icons) return;
+        const iconDef = window.lucide.icons[name];
+        if (!iconDef) {
+          ref.current.innerHTML = "";
+          return;
+        }
+        try {
+          const svgEl = window.lucide.createElement(iconDef);
+          svgEl.setAttribute("width", size);
+          svgEl.setAttribute("height", size);
+          svgEl.setAttribute("class", className);
+          svgEl.setAttribute("stroke-width", "2");
+          ref.current.innerHTML = "";
+          ref.current.appendChild(svgEl);
+        } catch (e) {
+          ref.current.innerHTML = "";
+        }
+      }, [name, size, className]);
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+    };
+
+    // ------------------------------------------------------------------
+    // Formatters
+    // ------------------------------------------------------------------
+    const fmtINR = (n) => {
+      const sign = n < 0 ? "-" : "";
+      return `${sign}₹${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
+    };
+
+    const copyText = (text) => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      document.body.removeChild(ta);
+    };
+
+    // ------------------------------------------------------------------
+    // Core Data: Regions, Religions, Classes, Genders
+    // ------------------------------------------------------------------
+    const REGIONS = {
+      v: {
+        id: "v", name: "瓦拉納西（恆河中游）", short: "瓦拉納西",
+        country: "印度・北方邦", env: "沖積平原／季風旱澇／宗教聖地",
+        desc: "印度教七大聖城之一，河壇（Ghat）日夜煙火不斷，城鄉落差與種姓張力交織。"
+      },
+      p: {
+        id: "p", name: "旁遮普（印度河支流）", short: "旁遮普",
+        country: "印度・西北邊陲", env: "綠色革命糧倉／地下水枯竭／印巴邊境",
+        desc: "灌溉發達的五河之地，也是錫克教重鎮；近年面臨地下水位驟降、焚燒稻草霾害與邊境緊張。"
+      },
+      d: {
+        id: "d", name: "達卡（恆河—布拉馬普得拉三角洲）", short: "達卡三角洲",
+        country: "孟加拉", env: "低窪三角洲／氣旋風暴潮／快時尚成衣",
+        desc: "全球人口密度最高區域之一，季風洪患與鹽水入侵頻仍，是全球第二大成衣出口基地。"
+      }
+    };
+
+    const RELIGIONS = {
+      h: { id: "h", name: "印度教", color: "#b85200", note: "多神信仰、種姓迦提（Jati）秩序、恆河沐浴與輪迴解脫。" },
+      m: { id: "m", name: "伊斯蘭教", color: "#2f6b3a", note: "一神信仰、五功與清真（Halal）飲食；在孟加拉為多數，在印度為少數族群。" },
+      s: { id: "s", name: "錫克教", color: "#2b3a7a", note: "強調平等、無種姓共食廚房（Langar）與五K（含頭巾 Dastar）。" },
+      b: { id: "b", name: "佛教", color: "#9c2f23", note: "重視因果業報、五戒慈悲、寺院供僧與衛塞節點燈。" }
+    };
+
+    const CLASSES = {
+      l: { id: "l", name: "傳統地主／自耕農", startM: 480000, teachM: 600000, startE: 2, desc: "握有祖傳土地與基本教育資本，但須面對氣候與債務風險。" },
+      u: { id: "u", name: "都市中產階級", startM: 260000, teachM: 360000, startE: 2, desc: "靠學歷與薪水維生，對保留制度、通膨與私校學費最敏感。" },
+      p: { id: "p", name: "貧民窟／無地佃農", startM: 38000, teachM: 120000, startE: 0, desc: "起步極為艱難，童工、疾病與高利貸陷阱如影隨形。" }
+    };
+
+    const GENDERS = {
+      f: { id: "f", name: "女性", desc: "面對 NFHS-5 性別落差：南亞女性勞參率約 25.6%，智慧手機擁有率比男性低 42%，起始資本 −10%。" },
+      m: { id: "m", name: "男性", desc: "背負長子養家與家族傳承壓力，高風險戶外勞動與跨邦移工比例偏高。" }
+    };
+
+    const STAGES = [
+      "童年與印記", "遷徙與青春", "壯年早期", "壯年後期", "老年終章"
+    ];
+
+    // ------------------------------------------------------------------
+    // Inline SVG Illustrations (Light/Dark CSS variable aware)
+    // ------------------------------------------------------------------
+    const HeroIllustration = () => (
+      <svg viewBox="0 0 640 210" className="w-full h-auto rounded-xl border border-[var(--edge)]" style={{ background: "var(--card-sub)" }}>
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--indigo)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--saf)" stopOpacity="0.22" />
+          </linearGradient>
+        </defs>
+        <rect width="640" height="210" fill="url(#skyGrad)" />
+        {/* Sun */}
+        <circle cx="465" cy="78" r="38" fill="var(--saf)" opacity="0.88" />
+        <circle cx="465" cy="78" r="49" fill="none" stroke="var(--saf)" strokeWidth="2" opacity="0.35" strokeDasharray="6 6" />
+        {/* Himalaya silhouettes */}
+        <polygon points="0,138 95,48 180,118 250,58 340,130 430,72 520,138 640,95 640,165 0,165" fill="var(--indigo)" opacity="0.25" />
+        <polygon points="95,48 122,74 96,70 76,82" fill="var(--card)" opacity="0.85" />
+        <polygon points="250,58 272,78 252,75 234,86" fill="var(--card)" opacity="0.85" />
+        {/* Temple Shikharas (Hindu) */}
+        <g fill="var(--ink)" opacity="0.86">
+          <path d="M90,145 L105,82 L120,145 Z" />
+          <path d="M116,145 L126,102 L136,145 Z" />
+          <rect x="86" y="138" width="54" height="10" />
+          <line x1="105" y1="74" x2="105" y2="83" stroke="var(--saf)" strokeWidth="2.5" />
+          {/* Mosque Dome & Minaret */}
+          <path d="M210,145 L210,122 Q238,88 266,122 L266,145 Z" />
+          <rect x="196" y="96" width="8" height="49" />
+          <rect x="272" y="96" width="8" height="49" />
+          <circle cx="238" cy="100" r="3" fill="var(--saf)" />
+          {/* Golden Temple / Gurdwara Dome */}
+          <rect x="330" y="122" width="54" height="23" fill="var(--saf)" />
+          <path d="M342,122 Q357,96 372,122 Z" fill="var(--saf)" />
+          {/* Buddhist Stupa */}
+          <path d="M495,145 Q520,104 545,145 Z" />
+          <rect x="515" y="102" width="10" height="10" />
+          <polygon points="520,86 526,102 514,102" />
+        </g>
+        {/* Palm & Bodhi tree silhouettes */}
+        <g stroke="var(--ink)" strokeWidth="4" fill="none" opacity="0.8">
+          <path d="M42,150 Q50,118 44,98" />
+          <path d="M590,150 Q582,118 588,98" />
+        </g>
+        <g fill="var(--good)" opacity="0.65">
+          <circle cx="44" cy="96" r="14" />
+          <circle cx="588" cy="96" r="14" />
+        </g>
+        {/* Ganga River */}
+        <rect x="0" y="145" width="640" height="65" fill="var(--indigo)" opacity="0.72" />
+        <path d="M20,162 Q80,156 140,162 T260,162 T380,162 T500,162 T620,162" fill="none" stroke="var(--card)" strokeWidth="2" opacity="0.55" />
+        <path d="M0,182 Q70,175 140,182 T280,182 T420,182 T560,182 T640,182" fill="none" stroke="var(--saf)" strokeWidth="2" opacity="0.45" />
+        {/* Ferry boat */}
+        <g transform="translate(275,152)">
+          <path d="M0,10 Q42,26 84,10 L76,0 L8,0 Z" fill="var(--ink)" />
+          <line x1="34" y1="0" x2="34" y2="-16" stroke="var(--ink)" strokeWidth="3" />
+          <polygon points="34,-16 62,-4 34,-2" fill="var(--card)" />
+        </g>
+        {/* Label */}
+        <text x="20" y="198" fill="var(--card)" fontSize="11" opacity="0.85">喜馬拉雅・恆河・印巴與孟加拉灣的命運交會</text>
+      </svg>
+    );
+
+    const SceneSVG = ({ qIndex, region, religion }) => {
+      const renderContent = () => {
+        switch (qIndex) {
+          case 0: // Q1 童年宗教空間
+            if (religion === "m") return (
+              <g>
+                <rect x="210" y="100" width="220" height="75" fill="var(--ink)" opacity="0.85" />
+                <path d="M250,100 Q320,30 390,100 Z" fill="var(--good)" opacity="0.8" />
+                <rect x="180" y="50" width="18" height="125" fill="var(--ink)" />
+                <rect x="442" y="50" width="18" height="125" fill="var(--ink)" />
+                <path d="M312,48 A14,14 0 1,0 328,64 A11,11 0 1,1 312,48" fill="var(--saf)" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.75">清真寺聚禮與新月・古蘭經學校 vs 世俗教室</text>
+              </g>
+            );
+            if (religion === "s") return (
+              <g>
+                <rect x="0" y="135" width="640" height="75" fill="var(--indigo)" opacity="0.6" />
+                <rect x="235" y="88" width="170" height="58" fill="var(--saf)" />
+                <path d="M280,88 Q320,42 360,88 Z" fill="var(--saf)" />
+                <rect x="260" y="108" width="24" height="38" fill="var(--card)" opacity="0.7" />
+                <rect x="356" y="108" width="24" height="38" fill="var(--card)" opacity="0.7" />
+                <circle cx="320" cy="40" r="5" fill="var(--ink)" />
+                <text x="20" y="192" fill="var(--card)" fontSize="12">阿姆利則金廟水池・Guru ka Langar 無種姓共食廚房</text>
+              </g>
+            );
+            if (religion === "b") return (
+              <g>
+                <path d="M235,160 Q320,62 405,160 Z" fill="var(--ink)" opacity="0.82" />
+                <rect x="305" y="64" width="30" height="22" fill="var(--saf)" />
+                <polygon points="320,28 334,64 306,64" fill="var(--saf)" />
+                <circle cx="140" cy="145" r="10" fill="var(--saf)" />
+                <circle cx="500" cy="145" r="10" fill="var(--saf)" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.75">衛塞節佛塔與供僧燈火・慈悲與現實的拉鋸</text>
+              </g>
+            );
+            return ( // Hindu Ghat
+              <g>
+                <rect x="0" y="140" width="640" height="70" fill="var(--indigo)" opacity="0.7" />
+                <path d="M120,140 L170,140 L170,115 L230,115 L230,90 L300,90 L300,140 Z" fill="var(--edge)" />
+                <path d="M190,90 L215,38 L240,90 Z" fill="var(--saf)" />
+                <circle cx="490" cy="70" r="28" fill="var(--saf)" opacity="0.85" />
+                <path d="M60,165 Q180,155 300,165 T580,165" fill="none" stroke="var(--card)" strokeWidth="2" opacity="0.6" />
+                <text x="20" y="192" fill="var(--card)" fontSize="12">瓦拉納西河壇階梯・晨光沐浴與迦提禁忌</text>
+              </g>
+            );
+          case 1: // Q2 語言與公廁平權
+            return (
+              <g>
+                <rect x="80" y="34" width="260" height="120" rx="8" fill="var(--good)" opacity="0.88" stroke="var(--ink)" strokeWidth="6" />
+                <text x="112" y="78" fill="var(--card)" fontSize="22" fontWeight="bold">ABC / हिन्दी</text>
+                <text x="112" y="114" fill="var(--card)" fontSize="18">தமிழ் • বাংলা</text>
+                <rect x="400" y="72" width="120" height="82" rx="6" fill="var(--card)" stroke="var(--indigo)" strokeWidth="4" />
+                <line x1="460" y1="72" x2="460" y2="154" stroke="var(--indigo)" strokeWidth="3" />
+                <circle cx="430" cy="108" r="10" fill="var(--saf)" />
+                <circle cx="490" cy="108" r="10" fill="var(--indigo)" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.75">1,600 種語言方言與校內安全公廁・平權轉捩點</text>
+              </g>
+            );
+          case 2: // Q3 環境推力
+            if (region === "d") return (
+              <g>
+                <rect x="0" y="115" width="640" height="95" fill="var(--indigo)" opacity="0.78" />
+                <path d="M0,128 Q80,108 160,128 T320,128 T480,128 T640,128" fill="none" stroke="var(--card)" strokeWidth="4" />
+                <path d="M220,115 L250,80 L400,80 L430,115 Z" fill="var(--saf)" opacity="0.85" />
+                <text x="20" y="192" fill="var(--card)" fontSize="12">達卡三角洲暴漲堤防與鹽水入侵・去留抉擇</text>
+              </g>
+            );
+            if (region === "p") return (
+              <g>
+                <rect x="0" y="128" width="640" height="82" fill="var(--edge)" />
+                <rect x="285" y="46" width="30" height="95" fill="var(--ink)" />
+                <rect x="255" y="138" width="90" height="10" fill="var(--saf)" />
+                <path d="M100,152 L160,175 L210,148" fill="none" stroke="var(--bad)" strokeWidth="3" />
+                <path d="M400,162 L460,145 L530,178" fill="none" stroke="var(--bad)" strokeWidth="3" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.8">旁遮普地下抽水井・綠色革命後的鹽鹼化危機</text>
+              </g>
+            );
+            return (
+              <g>
+                <rect x="0" y="125" width="640" height="85" fill="var(--edge)" />
+                <path d="M40,130 L110,165 L170,132 L250,175" fill="none" stroke="var(--bad)" strokeWidth="3" />
+                <path d="M360,135 L430,168 L510,132 L600,170" fill="none" stroke="var(--bad)" strokeWidth="3" />
+                <circle cx="520" cy="62" r="34" fill="var(--saf)" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.8">乾裂農田與都市大學城・環境推力與保留制度</text>
+              </g>
+            );
+          case 3: // Q4 全球分工
+            return (
+              <g>
+                <rect x="65" y="55" width="120" height="115" fill="var(--indigo)" opacity="0.85" />
+                <rect x="85" y="75" width="22" height="18" fill="var(--card)" />
+                <rect x="125" y="75" width="22" height="18" fill="var(--card)" />
+                <rect x="85" y="110" width="22" height="18" fill="var(--card)" />
+                <rect x="125" y="110" width="22" height="18" fill="var(--card)" />
+                {/* Sewing machine silhouette */}
+                <path d="M265,155 L395,155 L395,138 L370,138 L370,92 Q370,74 345,74 L285,74 L285,96 L310,96 L310,138 L265,138 Z" fill="var(--saf)" />
+                {/* Bicycle / Dabbawala */}
+                <circle cx="485" cy="145" r="22" fill="none" stroke="var(--ink)" strokeWidth="5" />
+                <circle cx="555" cy="145" r="22" fill="none" stroke="var(--ink)" strokeWidth="5" />
+                <line x1="485" y1="145" x2="520" y2="110" stroke="var(--ink)" strokeWidth="5" />
+                <line x1="555" y1="145" x2="520" y2="110" stroke="var(--ink)" strokeWidth="5" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.75">班加羅爾 BPO・達卡成衣廠 RMG・孟買 Dabbawala</text>
+              </g>
+            );
+          case 4: // Q5 飲食禁忌與寶萊塢
+            return (
+              <g>
+                <rect x="90" y="128" width="460" height="18" rx="4" fill="var(--ink)" />
+                <rect x="120" y="146" width="14" height="30" fill="var(--ink)" />
+                <rect x="506" y="146" width="14" height="30" fill="var(--ink)" />
+                <circle cx="200" cy="112" r="16" fill="var(--saf)" />
+                <circle cx="320" cy="112" r="16" fill="var(--good)" />
+                <circle cx="440" cy="112" r="16" fill="var(--indigo)" />
+                {/* Film clapper */}
+                <rect x="270" y="34" width="100" height="44" rx="4" fill="var(--ink)" />
+                <line x1="270" y1="48" x2="370" y2="48" stroke="var(--saf)" strokeWidth="6" strokeDasharray="12 8" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.75">餐桌信仰界線・五K頭巾・寶萊塢電影爭議</text>
+              </g>
+            );
+          case 5: // Q6 婚禮花環與天平
+            return (
+              <g>
+                <line x1="320" y1="40" x2="320" y2="165" stroke="var(--ink)" strokeWidth="6" />
+                <line x1="170" y1="72" x2="470" y2="72" stroke="var(--saf)" strokeWidth="6" />
+                <circle cx="170" cy="112" r="28" fill="none" stroke="var(--saf)" strokeWidth="6" />
+                <circle cx="470" cy="112" r="28" fill="none" stroke="var(--indigo)" strokeWidth="6" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.75">內婚制、嫁妝天平與《特別婚姻法》30 天公示</text>
+              </g>
+            );
+          case 6: // Q7 歷史風暴
+            return (
+              <g>
+                <rect x="0" y="0" width="640" height="210" fill="var(--bad)" opacity="0.12" />
+                <line x1="0" y1="120" x2="640" y2="120" stroke="var(--ink)" strokeWidth="4" strokeDasharray="18 10" />
+                <line x1="0" y1="145" x2="640" y2="145" stroke="var(--ink)" strokeWidth="3" strokeDasharray="12 12" />
+                <circle cx="180" cy="70" r="26" fill="var(--bad)" opacity="0.55" />
+                <circle cx="220" cy="58" r="34" fill="var(--ink)" opacity="0.4" />
+                <circle cx="460" cy="76" r="30" fill="var(--saf)" opacity="0.45" />
+                <text x="20" y="192" fill="var(--bad)" fontSize="12" fontWeight="bold">
+                  {region === "p" ? "2025 印巴四日戰爭・印度河水協定暫停" : region === "d" ? "2024–25 孟加拉配額革命與街頭動盪" : "種姓衝突與邊陲族群撕裂"}
+                </text>
+              </g>
+            );
+          case 7: // Q8 貨幣、銀行與港口吊車
+            return (
+              <g>
+                <rect x="90" y="65" width="170" height="98" fill="var(--indigo)" opacity="0.85" />
+                <polygon points="80,65 175,30 270,65" fill="var(--saf)" />
+                <rect x="112" y="82" width="16" height="81" fill="var(--card)" opacity="0.8" />
+                <rect x="167" y="82" width="16" height="81" fill="var(--card)" opacity="0.8" />
+                <rect x="222" y="82" width="16" height="81" fill="var(--card)" opacity="0.8" />
+                {/* Port crane */}
+                <line x1="420" y1="163" x2="420" y2="48" stroke="var(--ink)" strokeWidth="8" />
+                <line x1="360" y1="62" x2="540" y2="48" stroke="var(--ink)" strokeWidth="6" />
+                <rect x="480" y="112" width="60" height="32" fill="var(--bad)" opacity="0.85" />
+                <text x="305" y="110" fill="var(--saf)" fontSize="34" fontWeight="bold">₹</text>
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.75">一帶一路港口租約・Hawala 網絡・高利貸陷阱</text>
+              </g>
+            );
+          case 8: // Q9 喜馬拉雅巨型水壩
+            return (
+              <g>
+                <polygon points="0,165 160,55 320,165" fill="var(--indigo)" opacity="0.35" />
+                <polygon points="320,165 490,45 640,165" fill="var(--indigo)" opacity="0.35" />
+                <rect x="200" y="78" width="240" height="90" fill="var(--ink)" opacity="0.86" />
+                <rect x="225" y="96" width="18" height="72" fill="var(--indigo)" opacity="0.75" />
+                <rect x="285" y="96" width="18" height="72" fill="var(--indigo)" opacity="0.75" />
+                <rect x="345" y="96" width="18" height="72" fill="var(--indigo)" opacity="0.75" />
+                <rect x="405" y="96" width="18" height="72" fill="var(--indigo)" opacity="0.75" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.75">2025 雅魯藏布江巨型水壩與下游 300 條污染河川</text>
+              </g>
+            );
+          case 9: // Q10 霧霾泰姬瑪哈陵 vs 氣旋風暴潮
+            if (region === "d") return (
+              <g>
+                <rect x="0" y="0" width="640" height="210" fill="var(--indigo)" opacity="0.35" />
+                <circle cx="320" cy="88" r="54" fill="none" stroke="var(--bad)" strokeWidth="6" strokeDasharray="16 10" />
+                <circle cx="320" cy="88" r="32" fill="none" stroke="var(--indigo)" strokeWidth="5" strokeDasharray="10 8" />
+                <circle cx="320" cy="88" r="10" fill="var(--bad)" />
+                <path d="M0,152 Q80,130 160,152 T320,152 T480,152 T640,152" fill="none" stroke="var(--indigo)" strokeWidth="8" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" fontWeight="bold">孟加拉灣強烈氣旋風暴潮・鹽化與濕球高溫</text>
+              </g>
+            );
+            return (
+              <g>
+                <rect x="0" y="0" width="640" height="210" fill="var(--saf)" opacity="0.22" />
+                <circle cx="485" cy="58" r="28" fill="var(--bad)" opacity="0.82" />
+                {/* Taj Mahal dome silhouette */}
+                <path d="M240,155 L240,118 Q320,42 400,118 L400,155 Z" fill="var(--card)" stroke="var(--ink)" strokeWidth="2" />
+                <rect x="195" y="72" width="14" height="83" fill="var(--card)" stroke="var(--ink)" strokeWidth="2" />
+                <rect x="431" y="72" width="14" height="83" fill="var(--card)" stroke="var(--ink)" strokeWidth="2" />
+                {/* Smog bands */}
+                <rect x="0" y="110" width="640" height="14" fill="var(--ink)" opacity="0.22" />
+                <rect x="0" y="138" width="640" height="18" fill="var(--ink)" opacity="0.28" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" fontWeight="bold">德里冬季逆溫霧霾・酸雨黃漬與 45°C 極端熱浪</text>
+              </g>
+            );
+          case 10: // Q11 高樓、醫院十字、飛機
+            return (
+              <g>
+                <rect x="90" y="65" width="120" height="95" fill="var(--card)" stroke="var(--indigo)" strokeWidth="4" />
+                <rect x="140" y="85" width="20" height="56" fill="var(--bad)" />
+                <rect x="122" y="103" width="56" height="20" fill="var(--bad)" />
+                {/* Airplane */}
+                <polygon points="360,65 540,42 430,86 450,112 410,92" fill="var(--indigo)" />
+                <line x1="250" y1="158" x2="580" y2="158" stroke="var(--edge)" strokeWidth="4" />
+                <text x="20" y="192" fill="var(--ink)" fontSize="12" opacity="0.75">人口紅利反轉・醫療自費壓力・海外僑民匯款潮</text>
+              </g>
+            );
+          default: // Q12 晚年歸宿
+            return (
+              <g>
+                <rect x="0" y="128" width="640" height="82" fill="var(--indigo)" opacity="0.75" />
+                <circle cx="320" cy="100" r="40" fill="var(--saf)" opacity="0.75" />
+                <circle cx="170" cy="152" r="9" fill="var(--saf)" />
+                <circle cx="265" cy="164" r="7" fill="var(--saf)" />
+                <circle cx="375" cy="158" r="10" fill="var(--saf)" />
+                <circle cx="480" cy="148" r="8" fill="var(--saf)" />
+                <text x="20" y="192" fill="var(--card)" fontSize="12">暮色河燈・人生終章與宗教生死空間</text>
+              </g>
+            );
+        }
+      };
+
+      return (
+        <svg viewBox="0 0 640 210" className="w-full h-auto rounded-xl border border-[var(--edge)]" style={{ background: "var(--card-sub)" }}>
+          {renderContent()}
+        </svg>
+      );
+    };
+
+    const StampSVG = ({ grade }) => (
+      <svg viewBox="0 0 110 110" className="w-24 h-24 shrink-0">
+        <circle cx="55" cy="55" r="48" fill="none" stroke="var(--saf)" strokeWidth="4" strokeDasharray="8 5" />
+        <circle cx="55" cy="55" r="40" fill="var(--card-sub)" stroke="var(--indigo)" strokeWidth="2.5" />
+        <path d="M55,22 L62,40 L80,40 L65,52 L71,70 L55,58 L39,70 L45,52 L30,40 L48,40 Z" fill="var(--saf)" opacity="0.22" />
+        <text x="55" y="61" textAnchor="middle" fill="var(--indigo)" fontSize="34" fontWeight="900" fontFamily="Noto Serif TC">{grade}</text>
+        <text x="55" y="84" textAnchor="middle" fill="var(--saf)" fontSize="9" fontWeight="bold">田野檔案印章</text>
+      </svg>
+    );
+
+    // ------------------------------------------------------------------
+    // Fate Shocks (Random Black Swan Events before Q3, Q6, Q8, Q10)
+    // ------------------------------------------------------------------
+    const FATE_SHOCKS = [
+      {
+        id: "cyclone", title: "熱帶氣旋「法尼」等級風暴登陸",
+        source: "課本 p.2-5（風速 >221 km/h）；p.8-1（2017 洪患 4,500 萬人受災）",
+        text: "強烈熱帶氣旋直撲孟加拉灣與東北沿岸，強風豪雨摧毀電力與簡易屋頂，街道淹水成河。",
+        choices: [
+          { label: "動用存款緊急加固屋頂與屯糧", dm: -45000, dh: 4, dc: 4, de: 0, msg: "破財消災，家人平安度過風夜。" },
+          { label: "硬撐度過，將資源留給日後生計", dm: -12000, dh: -14, dc: -2, de: 0, msg: "屋頂掀翻、受寒發燒，健康大傷。" }
+        ]
+      },
+      {
+        id: "smog", title: "德里冬季 PM2.5 紫爆停工令",
+        source: "課本 p.23-2（乾季逆溫霾害、WHO 估印度空污年死 >100 萬人）",
+        text: "稻草焚燒與冷空氣逆溫交織，空氣品質飆至危險紫爆，當局下令工地停工一週。",
+        choices: [
+          { label: "購買空氣濾淨裝備並在家停工休息", dm: -38000, dh: 6, dc: 0, de: 0, msg: "保住了肺部健康，但失去一週收入。" },
+          { label: "戴著濕布口罩冒險繼續戶外接案", dm: 15000, dh: -16, dc: 0, de: 0, msg: "賺回微薄工資，但咳嗽數月難癒。" }
+        ]
+      },
+      {
+        id: "medical", title: "父母急診・缺乏全民健保的大額自費",
+        source: "課本 地Cc-V-3（南亞非正式經濟龐大，社會安全網薄弱）",
+        text: "家中長輩深夜突發重症，公立醫院床位爆滿，轉診私立醫院需立即繳交押金。",
+        choices: [
+          { label: "全額自費送私立醫院搶救", dm: -85000, dh: -4, dc: 12, de: 0, msg: "長輩轉危為安，家族讚譽你的孝心，但儲蓄見底。" },
+          { label: "排隊等候公立醫院與親友湊款", dm: -25000, dh: -10, dc: -8, de: 0, msg: "延誤治療留下後遺症，家族內部產生怨懟。" }
+        ]
+      },
+      {
+        id: "garment", title: "跨國成衣買家急單砍價與停工罷工潮",
+        source: "課本 p.23-2（2023 孟加拉月薪 8,300 塔卡罷工）",
+        text: "歐美快時尚品牌壓低單價，本地工廠凍結加薪，工人走上街頭抗議。",
+        choices: [
+          { label: "加入罷工爭取基本工資尊嚴", dm: -35000, dh: -6, dc: 10, de: 0, msg: "短期失去薪資，但贏得工會與鄰里尊重。" },
+          { label: "默默加班接下低價轉包訂單", dm: 32000, dh: -14, dc: -10, de: 0, msg: "保住眼下生計，卻被工友視為背叛者。" }
+        ]
+      },
+      {
+        id: "ngo_luck", title: "幸運轉折：NGO 微型補助／Dabbawala 互助",
+        source: "課本 p.18-19（SDG1 消除貧窮、格萊珉微型金融與工會互助）",
+        text: "你在地的社區互助表現引起公益團體注意，主動提供一筆免息微型周轉金。",
+        choices: [
+          { label: "將補助用於改善家庭衛生與技能書", dm: 25000, dh: 6, dc: 4, de: 1, msg: "生活與眼界雙雙獲得提升！" },
+          { label: "直接納入家庭流動資金償還舊債", dm: 55000, dh: 0, dc: 2, de: 0, msg: "財務壓力暫時獲得紓解。" }
+        ]
+      }
+    ];
+
+    // ------------------------------------------------------------------
+    // 12 Questions Builder (EXACTLY 5 OPTIONS PER QUESTION/BRANCH)
+    // ------------------------------------------------------------------
+    const buildQuestions = (p) => {
+      const { rg, rl, cl, gn, flags } = p;
+      const isF = gn === "f";
+
+      return [
+        // Q1: 8 歲
+        {
+          id: 1, age: 8, stage: 0, code: "地Cc-V-2",
+          title: "童年的信仰印記與童工陰影",
+          pages: "課本 P.13–15, P.23-2（南亞童工約 2,360 萬、尼泊爾約 22%）",
+          dataCard: "南亞仍有約 2,360 萬名童工投入磚廠、地毯與茶攤勞動；種姓與宗教空間從 8 歲起就劃定了日常界線。",
+          question: "清晨的鐘聲與喚拜聲響起，你的家庭正面臨宗教規矩、交友與生計的第一次拉鋸。你該怎麼辦？",
+          prompt: rl === "m"
+            ? (rg === "d" ? "在達卡，週五聚禮清真寺擠滿鄰里。你面臨就讀宗教學校或英語世俗學校的選擇。" : "在印度作為少數穆斯林家庭，清真寺是社區避風港，但街角茶攤正缺童工。")
+            : rl === "s" ? "阿姆利則金廟（Harmandir Sahib）的共食廚房（Langar）不分種姓提供免費餐點。"
+            : rl === "b" ? "衛塞節（Vesak）的寺院燈火通明，僧侶與觀光客穿梭在市集之間。"
+            : "瓦拉納西的恆河河壇上，長輩要求你依迦提（Jati）規矩沐浴，但鄰家磚廠正招收短工。",
+          options: rl === "m" ? [
+            { label: "週五聚禮＋課後古蘭經班，守住社群禮儀", dm: 0, dh: 0, dc: 12, de: 0, res: "長老讚許你的虔誠，你在穆斯林社區獲得穩定歸屬。" },
+            { label: "全日就讀 Madrasa 宗教學校", dm: 0, dh: 2, dc: 18, de: -1, res: "你熟背經文、深獲敬重，但缺乏數理與英語基礎。" },
+            { label: "改讀一般英語數理學校並跨教派交友", dm: -10000, dh: 0, dc: -10, de: 1, res: "你開啟了現代知識大門，但部分長輩質疑你離經叛道。" },
+            { label: "課後到茶攤／染坊幫工貼補家用", dm: 16000, dh: -12, dc: 0, de: -1, res: "微薄工資救了家中急用，但你的肺部與學業早早受損。" },
+            { label: "參與清真寺互助會照顧分治難民後代", dm: -4000, dh: 0, dc: 14, de: 0, flag: "helpedMinority", res: "你在幼年便見證了 1947 分治創傷，種下助人的種子。" }
+          ] : rl === "s" ? [
+            { label: "全日投入金廟切菜洗碗 Sewa 志工服務", dm: 0, dh: -8, dc: 12, de: 0, res: "無私服務讓你疲憊不堪，但在錫克社群裡極具威望。" },
+            { label: "邀不同種姓與宗教的同學一起來吃 Langar", dm: 0, dh: 2, dc: 5, de: 0, flag: "helpedMinority", res: "你實踐了錫克教平等精神，交到跨越宗教的朋友。" },
+            { label: "吃完火速趕去英語與數理補習班", dm: -12000, dh: 0, dc: -9, de: 1, res: "學識提升讓你離未來白領更近一步，但略顯疏離社群。" },
+            { label: "留在家中幫忙農機清潔與零星打工", dm: 15000, dh: -6, dc: 0, de: 0, res: "手掌長出老繭，家裡省下了一筆開銷。" },
+            { label: "隨長老募款籌備社區節慶與維護水源", dm: -6000, dh: -3, dc: 10, de: 0, res: "你學會了組織地方事務，社群認同穩健成長。" }
+          ] : rl === "b" ? [
+            { label: "陪家人供僧聽法，靜心度過衛塞節", dm: 0, dh: 3, dc: 10, de: 0, res: "平和的誦經聲安撫了童年的焦慮。" },
+            { label: "溜去節慶市集與各族群朋友玩耍", dm: 0, dh: 2, dc: -9, de: 0, res: "你感受到多元社會的活力，卻被長輩責備不懂規矩。" },
+            { label: "申請寺院短期出家識字習經", dm: -8000, dh: 2, dc: 14, de: 1, res: "你在寺院免費獲得基礎讀寫能力與深厚人緣。" },
+            { label: "幫家裡賣香燭紀念品給觀光客", dm: 16000, dh: -6, dc: 0, de: 0, res: "賺到了零用錢與家用，但也習慣了街頭奔波。" },
+            { label: "協助偏鄉孩童整理二手教科書", dm: -5000, dh: 0, dc: 6, de: 1, flag: "helpedMinority", res: "翻閱舊課本讓你開了眼界，也幫了貧困同學一把。" }
+          ] : [
+            { label: "守規矩下恆河沐浴，避開異迦提玩伴", dm: 0, dh: -10, dc: 10, de: 0, res: "污濁河水害你嚴重腹瀉，但長輩稱讚你恪守潔淨禁忌。" },
+            { label: "與跨迦提玩伴共游並共享點心", dm: 0, dh: -2, dc: -14, de: 0, flag: "defiedCaste", res: "家長暴怒懲罰了你，但你首次對種姓高牆產生懷疑。" },
+            { label: "婉拒下水改在家中神龕祈福並偷讀舊書", dm: 0, dh: 2, dc: -6, de: 1, res: "避開了水媒疾病，偷偷自學識字讓你領先同齡人。" },
+            { label: "被家庭經濟逼迫去磚廠作坊當童工", dm: 18000, dh: -14, dc: 0, de: -1, res: "磚窯高溫灼傷了雙手，你賺回第一筆 ₹18,000。" },
+            { label: "跟著高種姓祭司學習經文換免費餐點", dm: 6000, dh: 0, dc: 14, de: 0, res: "雖然衣食無憂，但你的觀念也深受保守階層影響。" }
+          ],
+          reflect: "宗教儀式與種姓秩序在南亞既是社群互助的保護網，也是階級固化的鎖鏈。你如何看待童年童工的經濟迫切性？"
+        },
+        // Q2: 14 歲
+        {
+          id: 2, age: 14, stage: 0, code: "地Cc-V-2 / 地Cc-V-4",
+          title: "語言鴻溝、公廁平權與青春轉折",
+          pages: "課本 P.12 圖 A-8（印度 1,600 語與憲法 21 語）；P.26–27 圖 A-22 NFHS-5",
+          dataCard: "印度憲法承認 21 種官方語言（另有英語輔助），語言決定了高階職位門檻。NFHS-5 顯示缺乏安全公廁與月經污名是女學生輟學主因。",
+          question: isF
+            ? "進入青春期後，學校缺乏安全上鎖的廁所，家裡又開始討論早婚與省下學費。你的下一步？"
+            : "作為家中被寄予厚望的少年，父母在借貸讀私校英語班與提早養家之間猶豫不決。你怎麼選？",
+          prompt: "如同電影《護墊俠》與《廁所：一個愛情故事》所揭示，南亞的現代化往往卡在基礎衛生與性別觀念的拉鋸。",
+          options: [
+            { label: "借貸送去私立全英語中學，拚聯邦競爭力", dm: -45000, dh: 0, dc: -5, de: 2, res: "英語能力讓你脫胎換骨，但高額學費使家庭緊繃。" },
+            { label: "就讀政府公立邦語／印第語學校", dm: -6000, dh: 0, dc: 4, de: 1, res: "省下大筆開支，與在地鄰里關係緊密，但英語門檻吃虧。" },
+            { label: "自費推動家中與校園簡易廁所及衛生用品", dm: -22000, dh: 10, dc: 6, de: 0, flag: "sanitation", res: "乾淨的廁所大大減少感染風險，也改變了鄰里衛生觀念。" },
+            { label: isF ? "妥協接受家中早婚議親並投入家務勞動" : "放棄升學提前進家計勞動貼補父母", dm: 25000, dh: -12, dc: 8, de: -1, res: isF ? "早婚帶來的家務與生育壓力，讓你過早失去健康與學業。" : "提早打工賺回現金，卻永遠失去了高薪白領的門票。" },
+            { label: "加入社區識字夜校與平權行動互助小組", dm: -8000, dh: 3, dc: -10, de: 1, flag: "progressive", res: "你勇於挑戰傳統性別污名，雖遭保守長輩非議，卻找到志同道合夥伴。" }
+          ],
+          reflect: "為何一間能上鎖的廁所與月經衛生教育，會成為影響整個南亞女性勞參率與國家經濟的關鍵地理指標？"
+        },
+        // Q3: 18 歲
+        {
+          id: 3, age: 18, stage: 1, code: "地Cc-V-1 / 地Cc-V-2",
+          title: "環境推力、保留制度與升學豪賭",
+          pages: "課本 P.6–8, P.14-2~15（SCs/STs/OBC 占 60% 人口與保障名額爭議）",
+          dataCard: "印度政府對表列種姓/部落（SCs/STs）與其他落後階層（OBC）設有約 27% 以上的教育與公職保留名額，引發帕特爾等階層抗議。",
+          question: rg === "p"
+            ? "旁遮普地下水位驟降、鹽鹼化加劇，繼續種稻麥已入不敷出。"
+            : rg === "d"
+            ? "達卡三角洲洪患與鹽水入侵惡化，村裡的農田越來越難維持生計。"
+            : "恆河城鄉落差擴大，年輕人紛紛擠上擁擠的火車前往大都市尋找機會。",
+          prompt: "18 歲的你站在人生第一個重大分水嶺，環境壓力與制度紅利將決定你的去向。",
+          options: [
+            { label: "留鄉接手農地／小生意，硬扛氣候與鹽化壓力", dm: rg === "p" ? 18000 : -15000, dh: -10, dc: 12, de: 0, res: "留在故鄉保全了家族人情網絡，卻得長年承受環境惡化與收成波動。" },
+            { label: "申請保留制度或弱勢獎學金赴大城市大學", dm: cl === "p" ? -18000 : -65000, dh: 0, dc: -8, de: 2, flag: "wentCity", res: "你踏出家鄉走進大學城，見識到現代化，但也承受同學對保障名額的異樣眼光。" },
+            { label: "舉債赴私立補習班重考聯邦公務員／理工名校", dm: -95000, dh: -10, dc: -4, de: 2, res: "極度高壓的刷題生活掏空存款與睡眠，但換來了強勁的學識競爭力。" },
+            { label: "提早進入都市非正式勞力市場搶工", dm: 55000, dh: -14, dc: -4, de: -1, flag: "wentCity", res: "都市工地讓你快速賺到現金，但沒有勞健保，身體日漸耗損。" },
+            { label: "參與「保留制度公平性」街頭抗爭與倡議", dm: -15000, dh: -8, dc: -12, de: 0, flag: "defiedCaste", res: "你站上街頭發聲，雖遭部分群體排斥與鎮壓，但加深了對社會結構的認識。" }
+          ],
+          reflect: "印度的「保留制度」旨在矯正歷史不公，卻也引發新的階層矛盾。若是你，會支持以「種姓」還是「經濟收入」作為補助標準？"
+        },
+        // Q4: 22 歲
+        {
+          id: 4, age: 22, stage: 1, code: "地Cc-V-3",
+          title: "全球分工五大出路",
+          pages: "課本 P.17–22（BPO 逾 1,900 億美元、孟加拉成衣 385 億美元、Dabbawala）",
+          dataCard: "全球南亞勞工呈現兩極化：班加羅爾成為「世界辦公室」，達卡與西亞工地則承接高風險、低工資的全球血汗分工。",
+          question: "22 歲，你必須踏入全球產業鏈的某個節點，用青春與健康交換人生第一桶金。",
+          prompt: "沒有任何一條路是輕鬆的——高薪意味著夜班或高危環境，安全則伴隨低薪與僵化。",
+          options: [
+            { label: "進班加羅爾／海德拉巴 BPO「世界辦公室」", dm: p.e >= 3 ? 180000 : 75000, dh: -14, dc: -10, de: 1, flag: "wentCity", res: p.e >= 3 ? "憑藉優異學歷，你搶進跨國資訊高薪職位！但日夜顛倒的時差夜班嚴重摧殘身體。" : "你只能擔任低階英文客服，在時差夜班與口音歧視中艱難度日。" },
+            { label: "進達卡跨國快時尚成衣廠（RMG）", dm: rg === "d" ? 95000 : 70000, dh: -18, dc: -2, de: 0, res: "連續超時車縫與刺鼻染整廢水，讓你想起拉納廣場倒塌的陰影，但總算賺回現金。" },
+            { label: "經營茶／棉／香料出口經濟作物", dm: cl === "l" ? 150000 : 45000, dh: -8, dc: 6, de: 0, res: cl === "l" ? "依靠祖產土地與季風配合，出口香料為你帶來豐厚回報。" : "沒有土地只能替大農場採收，微薄工資全看天吃飯。" },
+            { label: "加入孟買 Dabbawala 低碳便當快遞工會", dm: 68000, dh: -5, dc: 12, de: 0, res: "600 萬次配送僅出錯 1 次的工會奇蹟！雖賺不多，但你贏得全城敬重與穩定互助。" },
+            { label: "借仲介費赴杜拜等西亞產油國當移工", dm: cl === "p" ? 65000 : 105000, dh: -20, dc: -12, de: 0, flag: "migrant", res: "45°C 高溫工地與扣留護照的陰影令人窒息，你匯回現金卻幾乎賠上健康。" }
+          ],
+          reflect: "當跨國企業享受班加羅爾 BPO 與達卡廉價成衣時，社會與環境的外部成本是由誰在承擔？"
+        },
+        // Q5: 25 歲
+        {
+          id: 5, age: 25, stage: 1, code: "地Cc-V-2",
+          title: "飲食禁忌、五K認同與寶萊塢文化衝突",
+          pages: "課本 P.16（印度電影年產逾 1,500 部、產值 20 億美元、《帕德瑪瓦特》爭議）",
+          dataCard: "宗教裝束（如錫克頭巾 Dastar）、牛隻素食與清真 Halal 是日常界線，也是職場升遷與電影工業常見的文化地雷。",
+          question: "公司晚宴與跨邦文化專案接踵而來，外商主管要求你放下宗教禁忌「入境隨俗」。",
+          prompt: "忠於信仰可能錯失機會，徹底妥協則可能換來家族與社群的冷眼。",
+          options: [
+            { label: "嚴格堅守信仰戒律與裝束，公開要求職場尊重", dm: -38000, dh: 0, dc: 14, de: 0, res: "你失去了一個升遷機會，但捍衛了宗教尊嚴，親友以你為傲。" },
+            { label: "低調折衷迴避（配菜／以茶代酒／小型符號）", dm: -15000, dh: -4, dc: 4, de: 0, res: "勉強在職場與信仰間走鋼索，心裡總是戰戰兢兢。" },
+            { label: "為衝高職位與外商合約徹底破戒妥協", dm: 95000, dh: -14, dc: -24, de: 0, flag: "brokeFoodTaboo", res: "豐厚獎金入袋，但破戒消息傳回家鄉，長輩在婚喪場合不再為你留位。" },
+            { label: "投資地方語言電影文化行銷專案", dm: -30000, dh: -6, dc: -6, de: 1, res: "專案撞上宗教團體抗議引發退票潮，讓你深刻體會南亞文化市場的高風險。" },
+            { label: "轉向清真認證／純素餐飲供應鏈創業", dm: p.e >= 2 ? 70000 : -20000, dh: 2, dc: 10, de: 0, res: p.e >= 2 ? "你將信仰轉化為商業利基，成功打開特色餐飲市場！" : "缺乏資本與通路管理，創業初期陷入苦戰。" }
+          ],
+          reflect: "全球化與宗教傳統在南亞職場及電影產業如何碰撞？這與臺灣的多元族群職場有何異同？"
+        },
+        // Q6: 28 歲
+        {
+          id: 6, age: 28, stage: 2, code: "地Cc-V-2 / 地Cc-V-4",
+          title: "內婚制、嫁妝風暴與婚姻法規",
+          pages: "課本 P.15, P.26–27（內婚制 Endogamy、嫁妝 Dowry、特別婚姻法 30 天公示）",
+          dataCard: "印度法律雖已禁止嫁妝，但民間習俗仍根深蒂固；跨種姓／跨宗教婚姻須依《特別婚姻法》提前公示 30 天，常遭家族反對。",
+          question: isF
+            ? "28 歲，家人催促議親，但男方家庭開出沉重的嫁妝條件。你要如何面對？"
+            : "28 歲，家族替你安排了門當戶對的同迦提親事，對方願意提供豐厚嫁妝。",
+          prompt: "婚姻在南亞不只是兩人的愛情，更是兩個家族、種姓與資產的結盟。",
+          options: [
+            { label: "接受家族安排同社群內婚（含傳統嫁妝）", dm: isF ? -95000 : 85000, dh: -6, dc: 18, de: 0, res: isF ? "高額嫁妝幾乎掏空娘家，婚後你在婆家的發言權備受壓抑。" : "嫁妝充實了家中資本，家族對你的聽話十分滿意，但伴侶關係缺乏平等。" },
+            { label: "半安排相親，花時間考察對方是否尊重彼此", dm: isF ? -20000 : 25000, dh: 2, dc: 8, de: 0, res: "你們在傳統與現代間取得難得平衡，生活平穩踏實。" },
+            { label: "跨宗教／跨種姓自由戀愛，公示《特別婚姻法》", dm: -75000, dh: -10, dc: -26, de: 0, flag: "defiedCaste", res: "30 天公示引來家族斷絕往來與街坊流言，但你捍衛了自己的選擇。" },
+            { label: "拒絕傳統婚約，選擇單身經濟獨立", dm: 40000, dh: -8, dc: flags.progressive ? -10 : -20, de: 0, res: "你保有了完全的財務自由，卻必須獨自承受社會對單身者的冷眼與壓力。" },
+            { label: "延後婚期，透過 NGO 建立無嫁妝平權聯姻", dm: -30000, dh: 5, dc: flags.progressive ? 10 : -6, de: 0, res: "不靠嫁妝的承諾讓你睡得安心，也為社區立下了新示範。" }
+          ],
+          reflect: "為何法律已明文禁止，嫁妝制度卻仍在南亞難以根除？這如何加劇女性在家庭中的弱勢地位？"
+        },
+        // Q7: 33 歲 (2023-2025 最新重大事件)
+        {
+          id: 7, age: 33, stage: 2, code: "地Cc-V-2 / 地Cc-V-4",
+          title: rg === "p" ? "歷史風暴：2025 印巴四日戰爭" : rg === "d" ? "歷史風暴：2024–25 孟加拉配額革命" : "歷史風暴：種姓暴力與族群撕裂",
+          pages: rg === "p" ? "課本 p.14-3（帕哈爾加姆襲擊、辛朵行動、《印度河水協定》暫停）" : rg === "d" ? "課本 p.20-2（哈希娜垮台逃亡、少數衝突、尤努斯臨時政府）" : "課本 p.15（2022 種姓暴力至少 57,582 起，每 9 分鐘 1 起）",
+          dataCard: "當國家安全、配額正義或種姓衝突爆發，個人微小的選擇都會被時代洪流放大。",
+          question: rg === "p"
+            ? "邊境警報大作！印巴爆發「四日戰爭」，水源協定面臨暫停，城市陷入搶糧恐慌。"
+            : rg === "d"
+            ? "街頭抗議蔓延全國，總理垮台逃亡、臨時政府接管，部分少數印度教徒村莊陷入危機。"
+            : "地方爆發嚴重的種姓與族群衝突，巷弄火光沖天，警察遲遲未到。",
+          prompt: "在失序的年代裡，你選擇自保、挺身而出，還是趁亂謀利？",
+          options: [
+            { label: "表態聲援主流強硬派並參加街頭集會", dm: 20000, dh: -12, dc: 14, de: 0, res: "在群情激憤中你獲得主流陣營庇護，但內心清楚裂痕正在擴大。" },
+            { label: "冒險庇護受迫害的少數社群鄰居與難民", dm: -45000, dh: -14, dc: -12, de: 0, flag: "helpedMinority", res: "你冒著生命風險救下鄰居，雖遭暴民威脅且破財，卻無愧良心。" },
+            { label: "舉家暫避至南印度邦或他處避難", dm: -80000, dh: -4, dc: -15, de: 0, res: "暫避風頭保住了性命，但資產與生意被迫中斷。" },
+            { label: "囤積糧水與燃料趁局勢混亂低買高賣", dm: 120000, dh: -6, dc: -28, de: 0, res: "你大賺了一筆國難財，但全街坊都知道你的冷血，未來將難以做人。" },
+            { label: "組織跨族群社區巡守與和平停火調解", dm: -25000, dh: -10, dc: 16, de: 0, res: "你以肉身擋在街口，成功降低社區傷亡，贏得高度敬重。" }
+          ],
+          reflect: "2024–2025 年南亞的邊境戰爭、配額抗爭與族群撕裂，背後各有什麼樣的地理與歷史根源？"
+        },
+        // Q8: 39 歲
+        {
+          id: 8, age: 39, stage: 3, code: "地Cc-V-3 / 地Cc-V-4",
+          title: "資本競賽、哈瓦拉網絡與一帶一路",
+          pages: "課本 P.20–21（漢班托塔港 99 年租約、瓜達爾港 43 年租約、格萊珉微型金融）",
+          dataCard: "斯里蘭卡於 2022 年因外債與一帶一路大型基建失利破產，漢班托塔港被租借 99 年；南亞商業高度仰賴非正式金融與人脈。",
+          question: "事業擴張與償還舊債急需 ₹400,000，你該從哪裡籌措這筆關鍵資金？",
+          prompt: "資金來源不僅決定利率，更決定你是否被捲入地緣政治或地下債網。",
+          options: [
+            { label: "依賴同迦提商盟／Hawala 非正式匯款網絡", dm: p.c >= 55 ? 170000 : 60000, dh: 0, dc: 10, de: 0, res: p.c >= 55 ? "多年累積的社群信用發揮奇效！你迅速籌到週轉金。" : "社群認同偏低，商盟只肯借你一小筆救急。" },
+            { label: "向正式銀行與外資創投融資", dm: p.e >= 3 ? 280000 : 70000, dh: -4, dc: -8, de: 0, res: p.e >= 3 ? "完整的學歷與報表贏得外資青睞，但合約要求嚴格績效。" : "缺乏擔保品與學歷，銀行僅核貸小額。" },
+            { label: "加入格萊珉微型金融自助小組", dm: 105000, dh: 0, dc: 8, de: 0, res: "沒有高利貸風險，雖然金額有限，但同儕互保讓財務穩健成長。" },
+            { label: "承攬「一帶一路」外資基建轉包標案", dm: Math.random() > 0.45 ? 240000 : -140000, dh: -14, dc: -12, de: 0, flag: "beltRoad", res: "高槓桿地緣標案宛如豪賭——工程延宕與債務緊縮的陰影隨時可能降臨！" },
+            { label: "向地方地下高利貸借貸硬撐", dm: 180000, dh: -12, dc: -15, de: 0, flag: "debtLoan", res: "雖然拿到現金救急，但你已被鎖進殘酷的高利貸債網。" }
+          ],
+          reflect: "比較正式銀行、格萊珉微型金融與「一帶一路」大型借款，各自對個人與國家主權帶來什麼風險？"
+        },
+        // Q9: 44 歲
+        {
+          id: 9, age: 44, stage: 3, code: "地Cc-V-4",
+          title: "水權生死戰：上游大壩與 300 條污染河川",
+          pages: "課本 P.25-1（2025/7 雅魯藏布江水壩動工，1,700 億美元、5 座大壩）；P.23-2",
+          dataCard: "印度約 300 條河流受工業與生活廢水污染；2025 年中國雅魯藏布江巨型水壩動工，讓下游布拉馬普得拉河流域神經緊繃。",
+          question: "旱季提早報到，上游來水驟減，加上工業染整廢水污染河道，你的家庭與生計面臨斷水危機。",
+          prompt: "在南亞，水不僅是自然資源，更是牽動跨境地緣政治的生死線。",
+          options: [
+            { label: "自費深鑿管井／建小型雨水貯存槽", dm: -115000, dh: 6, dc: 0, de: 0, res: "破費鑿井總算保住了家庭用水安全，但存款大幅縮水。" },
+            { label: "改種耐旱低耗水作物並採滴灌技術", dm: p.e >= 2 ? 55000 : -35000, dh: 0, dc: 4, de: 1, res: p.e >= 2 ? "你憑知識成功轉型節水農業，度過旱災！" : "缺乏技術指導，新作物減產虧損。" },
+            { label: "參與反對跨境水壩與河道污染的環保串聯", dm: -20000, dh: -10, dc: 12, de: 0, res: "你為家鄉水源挺身而出，贏得住民敬佩，但屢遭地方權勢施壓。" },
+            { label: "遷居至西南沿海或南印度雨量豐沛區", dm: -120000, dh: 4, dc: -16, de: 0, res: "搬遷費極高，但你終於逃離了嚴重缺水與污染的威脅。" },
+            { label: "行賄地方配水官員搶占下游灌溉配額", dm: flags.beltRoad ? -110000 : 50000, dh: -6, dc: -22, de: 0, res: flags.beltRoad ? "遭敵對勢力連同舊案舉發，反被重罰慘賠！" : "雖搶到水源，但貪腐惡名傳遍鄰里。" }
+          ],
+          reflect: "跨境河川（印度河、布拉馬普得拉河）的上游築壩工程，如何牽動中、印、巴、孟四國的生態與安全？"
+        },
+        // Q10: 49 歲
+        {
+          id: 10, age: 49, stage: 3, code: "地Cc-V-1 / 地Cc-V-4",
+          title: rg === "d" ? "極端氣候死劫：強烈氣旋與濕球熱浪" : "極端氣候死劫：逆溫霧霾與 45°C 熱浪",
+          pages: "課本 P.7–8 圖 A-3/A-4（2017 洪患）；P.23-2（泰姬瑪哈陵酸雨黃漬、空污年死 >100 萬人）",
+          dataCard: "當濕球溫度突破 35°C 極限，人體無法靠排汗散熱；南亞也是全球極端氣旋與 PM2.5 致死率最高的熱點。",
+          question: rg === "d"
+            ? "超級氣旋帶來的風暴潮吞沒低窪村落，空氣濕熱到令人窒息。"
+            : "11 月逆溫層鎖住工業廢氣與焚燒稻草的濃煙，白天彷彿黃昏，緊接著又是酷熱乾季。",
+          prompt: "這場氣候危機不問貧富，只問你手上有多少資源與鄰里支援可以保命。",
+          options: [
+            { label: "重金投資氣候調適設施（加高屋基／空氣清淨）", dm: -155000, dh: 8, dc: 0, de: 0, res: "昂貴的防護設備保住了全家人健康，是最務實卻昂貴的保單。" },
+            { label: "動員宗教與鄰里互助建立避難所與共用水塔", dm: -25000, dh: p.c >= 55 ? -2 : -18, dc: 14, de: 0, res: p.c >= 55 ? "高社群信任度發揮威力！大家合力度過了災難。" : "人心渙散難以協調，避難所物資匱乏讓你健康受損。" },
+            { label: "變賣家產舉家遷往高地／涼爽區避險", dm: -130000, dh: -2, dc: -15, de: 0, res: "淪為氣候遷徙者的滋味不好受，但至少逃離了致命環境。" },
+            { label: "咬牙持續戶外勞動／搶修機具保住訂單", dm: 65000, dh: flags.sanitation ? -20 : -28, dc: 0, de: 0, res: "你賺到了急單現金，但極端氣候與空污讓身體幾乎垮掉。" },
+            { label: "投入「氣候正義／損失與損害」國際倡議求補助", dm: -15000, dh: -8, dc: 8, de: 1, res: "雖然獲得部分國際關注與微薄補貼，但緩不濟急。" }
+          ],
+          reflect: "全球暖化的碳排主體與受災最慘重的南亞族群並不相稱，這正是國際談判中「氣候正義」的核心爭點。"
+        },
+        // Q11: 58 歲
+        {
+          id: 11, age: 58, stage: 4, code: "地Cc-V-3 / 地Cc-V-4",
+          title: "人口紅利反轉、銀髮病痛與海外匯款潮",
+          pages: "課本 P.22–27（2024 PPP 全球第 3、壯年比例 68.2%、海外印度裔約 3,100 萬）",
+          dataCard: "印度人口於 2023 年超車中國，2050 預估達 16.7 億；但慢性病、醫療自費與數位落差（女性智慧手機低 42%）讓老後生活危機四伏。",
+          question: "身體出現慢性病徵兆，子女則面臨是否借錢出國當僑民的抉擇。",
+          prompt: "年近六十，在沒有完善長照制度的國度，你該如何安放晚年的健康與尊嚴？",
+          options: [
+            { label: "送子女赴美英加或杜拜工作，仰賴僑民匯款", dm: p.e >= 3 ? 115000 : -60000, dh: -4, dc: -10, de: 0, res: p.e >= 3 ? "子女成功站穩腳步，定期匯款成為你晚年最強支柱！" : "遭遇黑心留學／勞務仲介詐騙，資金有去無回。" },
+            { label: "與孫輩同住，自費投入私立醫院健檢與治療", dm: -105000, dh: 18, dc: 4, de: 0, res: "昂貴的醫療花費確實延長了你的健康壽命與生活品質。" },
+            { label: "克服數位落差，學手機轉帳與申領數位補助", dm: -20000, dh: 2, dc: 2, de: 1, res: isF ? "你突破了高達 42% 的性別數位鴻溝，令人刮目相看！" : "學會使用數位工具後，生活與領取補助都方便許多。" },
+            { label: "依靠公立醫院漫長排隊與偏鄉草藥撐過去", dm: -10000, dh: -18, dc: 0, de: 0, res: "雖然省下了錢，但病況反覆惡化，行動力大幅退化。" },
+            { label: "動用儲蓄為村裡婦女與青年創設技能訓練班", dm: -120000, dh: 0, dc: 20, de: 1, flag: "mentor", res: "你將一生經驗傳承給下一代，成為全村景仰的長者！" }
+          ],
+          reflect: "隨著印度壯年人口紅利逐漸走向高齡化，若未能在老年來臨前建立社會安全網，將面臨怎樣的挑戰？"
+        },
+        // Q12: 70 歲
+        {
+          id: 12, age: 70, stage: 4, code: "地Cc-V-2",
+          title: "晚年歸宿與宗教生死空間",
+          pages: "課本 P.13（瑪尼卡尼卡河壇與摩克沙、伊斯蘭速葬、錫克撒骨灰、佛教迴向）",
+          dataCard: "南亞不同宗教擁有截然不同的終老儀式與空間想像，見證了一生在世俗資本、身體健康與社群連結之間的總結。",
+          question: "暮色降臨，河燈點亮水面。70 歲的你決定如何走完這段充滿掙扎的南亞人生？",
+          prompt: rl === "m" ? "簡葬、朝向麥加的墓園日益緊縮，你想在何處安息？"
+            : rl === "s" ? "不立墓碑、將骨灰撒入流水，你的最後願望是什麼？"
+            : rl === "b" ? "鐘樓傳來低沉誦經聲，迴向給無常的眾生。"
+            : "瓦拉納西的瑪尼卡尼卡河壇煙火長明，印度教徒相信在此解脫便能超越輪迴（Moksha）。",
+          options: [
+            { label: "返回故鄉與宗教聖地終老", dm: -60000, dh: 4, dc: 10, de: 0, res: "你在熟悉的鄉音與鐘聲中安詳落腳，靈魂終於回歸故土。" },
+            { label: "留在子女工作的大城市由家人照料", dm: 0, dh: 6, dc: -4, de: 0, res: "雖然遠離傳統聖地，但能天天看到孫輩笑容也是難得福氣。" },
+            { label: "捐出八成財產興建公廁、淨水設施或共食廚房", dm: -Math.max(0, Math.round(p.m * 0.8)), dh: 0, dc: 22, de: 0, res: "你的名字被刻在社區水塔與獎學金碑上，世代被人銘記。" },
+            { label: "變賣祖產移居海外僑民子女處度晚年", dm: -90000, dh: 8, dc: -18, de: 0, res: "乾淨的空氣與醫療延長了晚年，但異鄉的寂寞總在夜裡襲來。" },
+            { label: "獨守故土祖產拒絕都市開發撤離勸導", dm: 40000, dh: -12, dc: 12, de: 0, res: "你守住了家族最後一片土地，化作變遷時代裡的固執剪影。" }
+          ],
+          reflect: "回顧你的一生，在資本、健康、社群認同與學識之間，哪一次的取捨最讓你印象深刻？"
+        }
+      ];
+    };
+
+    // ------------------------------------------------------------------
+    // Reference Drawer Component (5 Tabs with Real Textbook Data)
+    // ------------------------------------------------------------------
+    const ReferenceDrawer = ({ open, onClose, currentRegion }) => {
+      const [tab, setTab] = useState(0);
+      if (!open) return null;
+      const tabs = ["七國數據", "自然與文化", "衝突與產業", "印度探究 SDGs", "南亞簡圖"];
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="theme-card w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--edge)]" style={{ background: "var(--card-sub)" }}>
+              <div className="flex items-center gap-2 font-serif-tc font-bold text-lg" style={{ color: "var(--indigo)" }}>
+                <Ic name="Library" size={20} /> 龍騰版高中地理・南亞課本資料櫃
+              </div>
+              <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/10" aria-label="關閉資料櫃">
+                <Ic name="X" size={20} />
+              </button>
+            </div>
+            <div className="flex overflow-x-auto border-b border-[var(--edge)] px-2 pt-2 gap-1 shrink-0" style={{ background: "var(--bg)" }}>
+              {tabs.map((t, i) => (
+                <button
+                  key={t}
+                  onClick={() => setTab(i)}
+                  className={`px-3 py-2 text-xs sm:text-sm font-bold rounded-t-lg whitespace-nowrap transition-colors ${tab === i ? "bg-[var(--card)] text-[var(--saf)] border-t border-x border-[var(--edge)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <div className="p-4 sm:p-6 overflow-y-auto text-sm leading-relaxed space-y-4">
+              {tab === 0 && (
+                <div>
+                  <h3 className="font-bold text-base mb-2" style={{ color: "var(--saf)" }}>南亞七國關鍵指標總覽（2023 HDI / 2024 人均 GDP / 2025 人口）</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="border-b-2 border-[var(--edge)]" style={{ color: "var(--indigo)" }}>
+                          <th className="p-2">國家</th><th className="p-2">2023 HDI</th><th className="p-2">2024 人均GDP(USD)</th><th className="p-2">人口(百萬)</th><th className="p-2">主要宗教</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--edge)]">
+                        <tr><td className="p-2 font-bold">斯里蘭卡</td><td className="p-2">0.782</td><td className="p-2">$4,320</td><td className="p-2">22</td><td className="p-2">佛教 70%、印度教 13%</td></tr>
+                        <tr><td className="p-2 font-bold">馬爾地夫</td><td className="p-2">0.766</td><td className="p-2">$12,800</td><td className="p-2">0.5</td><td className="p-2">伊斯蘭教 98%</td></tr>
+                        <tr><td className="p-2 font-bold">印度</td><td className="p-2">0.685</td><td className="p-2">$2,730</td><td className="p-2">1,450+</td><td className="p-2">印度教 80%、伊斯蘭 14%、錫克 1.7%</td></tr>
+                        <tr><td className="p-2 font-bold">不丹</td><td className="p-2">0.681</td><td className="p-2">$3,900</td><td className="p-2">0.8</td><td className="p-2">佛教 75%、印度教 23%</td></tr>
+                        <tr><td className="p-2 font-bold">孟加拉</td><td className="p-2">0.670</td><td className="p-2">$2,650</td><td className="p-2">174</td><td className="p-2">伊斯蘭教 91%、印度教 8%</td></tr>
+                        <tr><td className="p-2 font-bold">尼泊爾</td><td className="p-2">0.622</td><td className="p-2">$1,410</td><td className="p-2">30</td><td className="p-2">印度教 81%、佛教 9%</td></tr>
+                        <tr><td className="p-2 font-bold">巴基斯坦</td><td className="p-2">0.544</td><td className="p-2">$1,590</td><td className="p-2">251</td><td className="p-2">伊斯蘭教 96%</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+              {tab === 1 && (
+                <div className="space-y-3">
+                  <div className="p-3 rounded-xl theme-sub">
+                    <h4 className="font-bold mb-1" style={{ color: "var(--indigo)" }}>四大地形與三季季風氣候</h4>
+                    <p>北部喜馬拉雅褶曲山地、中部印度大平原（沖積農業精華）、南部德干高原（玄武岩熔岩高原，黑土棉區）、以及斯里蘭卡／馬爾地夫島嶼。三季分為涼季（11–2月）、熱季（3–5月）、雨季（6–10月）。</p>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-2 text-xs">
+                    <div className="p-2.5 rounded-lg border border-[var(--edge)]"><b>乞拉朋吉</b>：年雨量 11,777 mm（迎風坡地形雨）</div>
+                    <div className="p-2.5 rounded-lg border border-[var(--edge)]"><b>納瓦布沙（巴）</b>：年雨量 134 mm（乾燥熱帶沙漠）</div>
+                    <div className="p-2.5 rounded-lg border border-[var(--edge)]"><b>新德里</b>：年雨量 790 mm（內陸乾濕分明）</div>
+                    <div className="p-2.5 rounded-lg border border-[var(--edge)]"><b>加爾各答</b>：年雨量 1,800 mm（三角洲濕潤）</div>
+                    <div className="p-2.5 rounded-lg border border-[var(--edge)]"><b>邦加羅爾</b>：年雨量 905 mm（高原夏涼宜人）</div>
+                    <div className="p-2.5 rounded-lg border border-[var(--edge)]"><b>斯利那加</b>：年雨量 710 mm（高山盆地氣候）</div>
+                  </div>
+                  <div className="p-3 rounded-xl theme-sub">
+                    <h4 className="font-bold mb-1" style={{ color: "var(--saf)" }}>多元語言與宗教建築</h4>
+                    <p>印度約 1,600 種語言，憲法承認 21 種官方語言（含印第語、孟加拉語、泰米爾語等，另英語輔助）。建築代表：印度教塔樓（Shikhara）、清真寺圓頂與喚拜塔、錫克教金廟、佛教佛塔（Stupa）。</p>
+                  </div>
+                </div>
+              )}
+              {tab === 2 && (
+                <div className="space-y-3">
+                  <div className="p-3 rounded-xl theme-sub">
+                    <h4 className="font-bold mb-1" style={{ color: "var(--bad)" }}>2023–2025 最新地緣衝突與時事</h4>
+                    <ul className="list-disc pl-5 space-y-1">
+                      <li><b>2025 印巴四日戰爭</b>：帕哈爾加姆襲擊與辛朵行動，並牽動《印度河水協定》暫停爭議。</li>
+                      <li><b>2024–25 孟加拉配額革命</b>：公職配額改革引爆抗爭，總理哈希娜垮台逃亡，尤努斯成立臨時政府。</li>
+                      <li><b>2025/7 雅魯藏布江水壩動工</b>：總投資約 1,700 億美元、5 座大壩，引發下游印度與孟加拉高度警戒。</li>
+                      <li><b>一帶一路債務與港口</b>：斯里蘭卡漢班托塔港 99 年租約、巴基斯坦瓜達爾港 43 年租約與安全風險。</li>
+                    </ul>
+                  </div>
+                  <div className="p-3 rounded-xl theme-sub">
+                    <h4 className="font-bold mb-1" style={{ color: "var(--indigo)" }}>全球分工關鍵數據</h4>
+                    <p>印度 BPO 資訊外包逾 1,900 億美元（500 萬從業人員）；孟加拉成衣出口 385 億美元（全球第 2 大，2023 月薪 8,300 塔卡罷工）；孟買 Dabbawala 約 5,000 人送便當，600 萬次僅 1 錯。</p>
+                  </div>
+                </div>
+              )}
+              {tab === 3 && (
+                <div className="space-y-3">
+                  <div className="p-3 rounded-xl theme-sub">
+                    <h4 className="font-bold mb-1" style={{ color: "var(--good)" }}>印度 PPP 經濟與人口轉折</h4>
+                    <p>2024 年印度購買力平價（PPP）GDP 達 <b>16,191 十億美元</b>（全球第 3，僅次中國與美國）。2023 年人口超車中國，2024 年壯年比例印度 68.2% vs 中國 69.3%，2050 預估人口達 16.7 億。</p>
+                  </div>
+                  <div className="p-3 rounded-xl theme-sub">
+                    <h4 className="font-bold mb-1" style={{ color: "var(--saf)" }}>NFHS-5 性別落差指標（大考核心）</h4>
+                    <p>南亞女性勞參率約 <b>25.6%</b>，智慧手機擁有率比男性低 <b>42%</b>。米左藍邦（母系與高識字）與比哈爾邦（傳統父權低識字）形成強烈空間對比。對應 <b>SDG1（消除貧窮）</b>與 <b>SDG11（永續城鄉）</b>。</p>
+                  </div>
+                </div>
+              )}
+              {tab === 4 && (
+                <div className="text-center">
+                  <svg viewBox="0 0 460 320" className="w-full max-w-md mx-auto rounded-xl border border-[var(--edge)]" style={{ background: "var(--bg)" }}>
+                    {/* Ocean label */}
+                    <text x="58" y="210" fill="var(--indigo)" fontSize="11" opacity="0.6">阿拉伯海</text>
+                    <text x="330" y="220" fill="var(--indigo)" fontSize="11" opacity="0.6">孟加拉灣</text>
+                    {/* India rough polygon */}
+                    <polygon points="150,45 190,65 250,92 315,105 345,120 310,145 275,180 230,270 185,220 135,160 120,120" fill="var(--card)" stroke="var(--ink)" strokeWidth="2" />
+                    {/* Himalayas */}
+                    <path d="M145,58 Q230,82 340,98" fill="none" stroke="var(--indigo)" strokeWidth="5" strokeDasharray="8 5" />
+                    <text x="235" y="70" fill="var(--indigo)" fontSize="10" fontWeight="bold">喜馬拉雅山脈</text>
+                    {/* Rivers */}
+                    <path d="M170,65 Q145,95 118,148" fill="none" stroke="var(--indigo)" strokeWidth="2" opacity="0.8" />
+                    <path d="M195,88 Q245,112 312,135" fill="none" stroke="var(--indigo)" strokeWidth="2" opacity="0.8" />
+                    {/* Sri Lanka & Maldives */}
+                    <ellipse cx="242" cy="285" rx="9" ry="14" fill="var(--card)" stroke="var(--ink)" strokeWidth="1.5" />
+                    <text x="258" y="290" fill="var(--ink)" fontSize="10">斯里蘭卡</text>
+                    <circle cx="170" cy="288" r="3" fill="var(--saf)" />
+                    <text x="115" y="292" fill="var(--ink)" fontSize="9">馬爾地夫</text>
+                    {/* Region markers */}
+                    <g>
+                      <circle cx="245" cy="118" r={currentRegion === "v" ? 9 : 5} fill={currentRegion === "v" ? "var(--bad)" : "var(--saf)"} />
+                      <text x="254" y="122" fill="var(--ink)" fontSize="10" fontWeight={currentRegion === "v" ? "bold" : "normal"}>瓦拉納西</text>
+                      <circle cx="172" cy="88" r={currentRegion === "p" ? 9 : 5} fill={currentRegion === "p" ? "var(--bad)" : "var(--saf)"} />
+                      <text x="118" y="92" fill="var(--ink)" fontSize="10" fontWeight={currentRegion === "p" ? "bold" : "normal"}>旁遮普</text>
+                      <circle cx="315" cy="134" r={currentRegion === "d" ? 9 : 5} fill={currentRegion === "d" ? "var(--bad)" : "var(--saf)"} />
+                      <text x="326" y="138" fill="var(--ink)" fontSize="10" fontWeight={currentRegion === "d" ? "bold" : "normal"}>達卡</text>
+                      <circle cx="195" cy="218" r="4" fill="var(--indigo)" />
+                      <text x="204" y="222" fill="var(--ink)" fontSize="9">班加羅爾</text>
+                      <circle cx="152" cy="175" r="4" fill="var(--indigo)" />
+                      <text x="115" y="179" fill="var(--ink)" fontSize="9">孟買</text>
+                    </g>
+                  </svg>
+                  <p className="text-xs mt-2 opacity-75">紅點為你目前投胎的出生地區</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ------------------------------------------------------------------
+    // Main App Component
+    // ------------------------------------------------------------------
+    const App = () => {
+      const [dark, setDark] = useState(false);
+      const [mode, setMode] = useState("hard"); // hard | teach
+      const [screen, setScreen] = useState("home"); // home | play | end
+      const [showCustom, setShowCustom] = useState(false);
+      const [refOpen, setRefOpen] = useState(false);
+
+      // Character profile & stats
+      const [profile, setProfile] = useState({ rg: "v", rl: "h", cl: "u", gn: "f" });
+      const [stats, setStats] = useState({ m: 260000, h: 80, c: 60, e: 2 });
+      const [flags, setFlags] = useState({});
+      const [qi, setQi] = useState(0);
+      const [history, setHistory] = useState([]);
+      const [rescueUsed, setRescueUsed] = useState(false);
+      const [earlyEndReason, setEarlyEndReason] = useState(null);
+
+      // Modals
+      const [activeOutcome, setActiveOutcome] = useState(null);
+      const [activeShock, setActiveShock] = useState(null);
+      const [crisisModal, setCrisisModal] = useState(null);
+      const [copied, setCopied] = useState(false);
+
+      useEffect(() => {
+        document.documentElement.classList.toggle("dark", dark);
+      }, [dark]);
+
+      const startNewGame = (customProfile = null) => {
+        const rgKeys = Object.keys(REGIONS);
+        const rlKeys = Object.keys(RELIGIONS);
+        const clKeys = Object.keys(CLASSES);
+        const gnKeys = Object.keys(GENDERS);
+        const p = customProfile || {
+          rg: rgKeys[Math.floor(Math.random() * rgKeys.length)],
+          rl: rlKeys[Math.floor(Math.random() * rlKeys.length)],
+          cl: clKeys[Math.floor(Math.random() * clKeys.length)],
+          gn: gnKeys[Math.floor(Math.random() * gnKeys.length)]
+        };
+        const isHard = mode === "hard";
+        let m = isHard ? CLASSES[p.cl].startM : CLASSES[p.cl].teachM;
+        if (isHard && p.gn === "f") m = Math.round(m * 0.9);
+        const h = p.rg === "d" && isHard ? 74 : 82;
+        const c = (p.rl !== "h" && !(p.rg === "d" && p.rl === "m") && isHard) ? 52 : 60;
+        const e = CLASSES[p.cl].startE;
+
+        setProfile(p);
+        setStats({ m, h, c, e });
+        setFlags({});
+        setQi(0);
+        setHistory([]);
+        setRescueUsed(false);
+        setEarlyEndReason(null);
+        setActiveOutcome(null);
+        setActiveShock(null);
+        setCrisisModal(null);
+        setScreen("play");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const questions = useMemo(() => buildQuestions({ ...profile, ...stats, flags }), [profile, stats, flags]);
+      const currentQ = questions[qi] || questions[0];
+
+      const applyDeltas = (dm, dh, dc, de, newFlag) => {
+        const scale = mode === "teach" ? 0.65 : 1;
+        const realDm = dm < 0 ? Math.round(dm * scale) : dm;
+        const realDh = dh < 0 ? Math.round(dh * scale) : dh;
+        const realDc = dc < 0 ? Math.round(dc * scale) : dc;
+
+        const nextStats = {
+          m: stats.m + realDm,
+          h: Math.max(0, Math.min(100, stats.h + realDh)),
+          c: Math.max(0, Math.min(100, stats.c + realDc)),
+          e: Math.max(0, Math.min(6, stats.e + (de || 0)))
+        };
+        if (newFlag) setFlags((prev) => ({ ...prev, [newFlag]: true }));
+        return { nextStats, realDm, realDh, realDc, realDe: de || 0 };
+      };
+
+      const handleChoose = (opt) => {
+        const { nextStats, realDm, realDh, realDc, realDe } = applyDeltas(opt.dm, opt.dh, opt.dc, opt.de, opt.flag);
+        setStats(nextStats);
+        setHistory((prev) => [...prev, { q: currentQ, opt, realDm, realDh, realDc, realDe }]);
+        setActiveOutcome({ q: currentQ, opt, realDm, realDh, realDc, realDe });
+      };
+
+      const handleNext = () => {
+        setActiveOutcome(null);
+
+        // Debt interest trap
+        let interest = 0;
+        let nextM = stats.m;
+        if (stats.m < 0 && mode === "hard") {
+          interest = Math.min(90000, Math.max(20000, Math.round(Math.abs(stats.m) * 0.15)));
+          nextM = stats.m - interest;
+          setStats((prev) => ({ ...prev, m: nextM }));
+        }
+
+        // Check early Game Over in Hard mode
+        if (mode === "hard") {
+          if (stats.h <= 0 || stats.c <= 0 || nextM <= -350000) {
+            const reason = stats.h <= 0 ? "身心健康耗盡・重病折損" : stats.c <= 0 ? "社群認同歸零・遭全面放逐" : "負債突破 ₹350,000・債務破產";
+            if (!rescueUsed) {
+              setCrisisModal(reason);
+              return;
+            } else {
+              setEarlyEndReason(reason);
+              setScreen("end");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              return;
+            }
+          }
+        }
+
+        if (qi + 1 >= questions.length) {
+          setScreen("end");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        const nextQi = qi + 1;
+        setQi(nextQi);
+
+        // Trigger Fate Shock before Q3 (2), Q6 (5), Q8 (7), Q10 (9)
+        if ([2, 5, 7, 9].includes(nextQi)) {
+          const shockProb = mode === "hard" ? 0.8 : 0.4;
+          if (Math.random() < shockProb) {
+            const picked = FATE_SHOCKS[Math.floor(Math.random() * FATE_SHOCKS.length)];
+            setActiveShock(picked);
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const handleShockChoice = (ch) => {
+        const { nextStats } = applyDeltas(ch.dm, ch.dh, ch.dc, ch.de);
+        setStats(nextStats);
+        setActiveShock(null);
+      };
+
+      const handleRescue = (accept) => {
+        if (!accept) {
+          setEarlyEndReason(crisisModal);
+          setCrisisModal(null);
+          setScreen("end");
+          return;
+        }
+        setRescueUsed(true);
+        setStats((prev) => ({
+          ...prev,
+          m: prev.m <= -350000 ? -120000 : prev.m,
+          h: Math.max(prev.h, 30),
+          c: Math.max(prev.c, 30)
+        }));
+        setCrisisModal(null);
+        if (qi + 1 < questions.length) setQi(qi + 1);
+      };
+
+      // Final grading
+      const gradeInfo = useMemo(() => {
+        if (earlyEndReason) return { grade: "D", title: "時代悲歌・中道折損", desc: earlyEndReason };
+        const score = (stats.m > 0 ? Math.min(40, stats.m / 12000) : Math.max(-20, stats.m / 15000)) + stats.h * 0.35 + stats.c * 0.35 + stats.e * 6;
+        if (score >= 95) return { grade: "S", title: "歷史破浪者", desc: "在種姓、性別、氣候與全球分工的夾縫中，你奇蹟般兼顧了尊嚴、健康與社群！" };
+        if (score >= 72) return { grade: "A", title: "韌性開拓者", desc: "歷經風暴依然屹立不搖，成為家族與地方的支柱。" };
+        if (score >= 52) return { grade: "B", title: "務實生存者", desc: "在無數痛苦取捨間勉強取得平衡，見證了當代南亞的真實縮影。" };
+        if (score >= 30) return { grade: "C", title: "負重前行者", desc: "時代的巨輪留下深深印記，但你依舊撐過了 70 歲的人生長河。" };
+        return { grade: "D", title: "時代悲歌", desc: "結構性的不公與環境危機壓垮了個人努力，令人深思。" };
+      }, [stats, earlyEndReason]);
+
+      const isCrisis = stats.h <= 30 || stats.m < 0 || stats.c <= 25;
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* Top Persistent Header */}
+          <header className="sticky top-0 z-40 border-b border-[var(--edge)] backdrop-blur-md" style={{ background: "color-mix(in srgb, var(--card) 92%, transparent)" }}>
+            <div className="max-w-4xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 cursor-pointer" onClick={() => setScreen("home")}>
+                <Ic name="Compass" size={22} className="text-[var(--saf)]" />
+                <span className="font-serif-tc font-bold text-sm sm:text-base tracking-wide">恆河畔的十字路口</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setRefOpen(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-[var(--edge)] theme-sub hover:brightness-95"
+                >
+                  <Ic name="Library" size={15} /> 課本資料櫃
+                </button>
+                <button
+                  onClick={() => setDark(!dark)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-[var(--edge)] theme-sub"
+                  aria-label="切換深淺主題"
+                >
+                  <Ic name={dark ? "Sun" : "Moon"} size={15} /> {dark ? "淺色" : "深色"}
+                </button>
+              </div>
+            </div>
+
+            {/* In-game Status Bar */}
+            {screen === "play" && (
+              <div className={`max-w-4xl mx-auto px-3 pb-2.5 pt-1`}>
+                <div className={`grid grid-cols-2 sm:grid-cols-4 gap-2 p-2 rounded-xl border ${isCrisis ? "crisis-pulse border-[var(--bad)]" : "border-[var(--edge)]"}`} style={{ background: "var(--card-sub)" }}>
+                  <div className="flex items-center gap-2">
+                    <Ic name="Coins" size={16} className={stats.m < 0 ? "text-[var(--bad)]" : "text-[var(--saf)]"} />
+                    <div>
+                      <div className="text-[10px] opacity-75">資本 {stats.m < 0 && <span className="text-[var(--bad)] font-bold">(債網!)</span>}</div>
+                      <div className={`text-xs sm:text-sm font-bold ${stats.m < 0 ? "text-[var(--bad)]" : ""}`}>{fmtINR(stats.m)}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Ic name="HeartPulse" size={16} className={stats.h <= 30 ? "text-[var(--bad)]" : "text-[var(--good)]"} />
+                    <div>
+                      <div className="text-[10px] opacity-75">身心健康</div>
+                      <div className={`text-xs sm:text-sm font-bold ${stats.h <= 30 ? "text-[var(--bad)]" : ""}`}>{stats.h}%</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Ic name="Users" size={16} className={stats.c <= 25 ? "text-[var(--bad)]" : "text-[var(--indigo)]"} />
+                    <div>
+                      <div className="text-[10px] opacity-75">社群認同</div>
+                      <div className={`text-xs sm:text-sm font-bold ${stats.c <= 25 ? "text-[var(--bad)]" : ""}`}>{stats.c}%</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Ic name="BookOpen" size={16} className="text-[var(--saf)]" />
+                    <div>
+                      <div className="text-[10px] opacity-75">學識／技能</div>
+                      <div className="text-xs sm:text-sm font-bold">Lv.{stats.e} / 6</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-1 max-w-4xl w-full mx-auto px-3 py-5 sm:py-8">
+            {/* HOME SCREEN */}
+            {screen === "home" && (
+              <div className="space-y-6 animate-fade-in">
+                <div className="theme-card rounded-2xl p-4 sm:p-7 space-y-5">
+                  <div className="text-center space-y-2">
+                    <span className="inline-block px-3 py-1 rounded-full text-xs font-bold border border-[var(--edge)]" style={{ color: "var(--saf)", background: "var(--card-sub)" }}>
+                      108 課綱高中地理・高難度人生模擬器（12 題完整版）
+                    </span>
+                    <h1 className="font-serif-tc text-2xl sm:text-4xl font-black tracking-tight" style={{ color: "var(--indigo)" }}>
+                      恆河畔的十字路口：南亞人生模擬器
+                    </h1>
+                    <p className="text-sm sm:text-base max-w-2xl mx-auto opacity-85">
+                      從 8 歲到 70 歲，在種姓禁忌、性別落差、極端季風、印巴戰火與一帶一路債務陷阱之間做出 12 次殘酷取捨。每一題皆有 5 個無完美正解的真實選項。
+                    </p>
+                  </div>
+
+                  <HeroIllustration />
+
+                  {/* Mode Selection */}
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <button
+                      onClick={() => setMode("hard")}
+                      className={`p-3.5 rounded-xl border-2 text-left transition-all ${mode === "hard" ? "border-[var(--saf)] bg-[var(--card-sub)]" : "border-[var(--edge)] opacity-75"}`}
+                    >
+                      <div className="flex items-center justify-between font-bold text-sm">
+                        <span className="flex items-center gap-1.5" style={{ color: "var(--bad)" }}><Ic name="Flame" size={16} /> 寫實高難度（預設）</span>
+                        {mode === "hard" && <Ic name="CheckCircle2" size={16} className="text-[var(--saf)]" />}
+                      </div>
+                      <p className="text-xs mt-1 opacity-80">收緊起始資本、啟用高利貸複利債網、黑天鵝突發事件與提早折損機制。</p>
+                    </button>
+                    <button
+                      onClick={() => setMode("teach")}
+                      className={`p-3.5 rounded-xl border-2 text-left transition-all ${mode === "teach" ? "border-[var(--indigo)] bg-[var(--card-sub)]" : "border-[var(--edge)] opacity-75"}`}
+                    >
+                      <div className="flex items-center justify-between font-bold text-sm">
+                        <span className="flex items-center gap-1.5" style={{ color: "var(--indigo)" }}><Ic name="GraduationCap" size={16} /> 課堂教學模式</span>
+                        {mode === "teach" && <Ic name="CheckCircle2" size={16} className="text-[var(--indigo)]" />}
+                      </div>
+                      <p className="text-xs mt-1 opacity-80">減緩負面扣值、關閉提早倒下 Game Over，方便課堂完整體驗 12 題。</p>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                    <button
+                      onClick={() => startNewGame()}
+                      className="theme-btn-primary flex-1 py-3.5 px-6 rounded-xl font-bold text-base flex items-center justify-center gap-2 shadow-lg"
+                    >
+                      <Ic name="Dices" size={20} /> 隨機投胎・開始人生
+                    </button>
+                    <button
+                      onClick={() => setShowCustom(!showCustom)}
+                      className="theme-sub py-3.5 px-5 rounded-xl font-bold text-sm flex items-center justify-center gap-2"
+                    >
+                      <Ic name="User" size={18} /> 自訂背景示範
+                      <Ic name={showCustom ? "ChevronUp" : "ChevronDown"} size={16} />
+                    </button>
+                  </div>
+
+                  {showCustom && (
+                    <div className="p-4 rounded-xl theme-sub space-y-3 text-sm animate-fade-in">
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <label className="block">
+                          <span className="font-bold text-xs block mb-1">出生地區</span>
+                          <select value={profile.rg} onChange={(e) => setProfile({ ...profile, rg: e.target.value })} className="w-full p-2 rounded-lg border border-[var(--edge)] bg-[var(--card)]">
+                            {Object.values(REGIONS).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="font-bold text-xs block mb-1">家庭宗教</span>
+                          <select value={profile.rl} onChange={(e) => setProfile({ ...profile, rl: e.target.value })} className="w-full p-2 rounded-lg border border-[var(--edge)] bg-[var(--card)]">
+                            {Object.values(RELIGIONS).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="font-bold text-xs block mb-1">經濟階層</span>
+                          <select value={profile.cl} onChange={(e) => setProfile({ ...profile, cl: e.target.value })} className="w-full p-2 rounded-lg border border-[var(--edge)] bg-[var(--card)]">
+                            {Object.values(CLASSES).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="font-bold text-xs block mb-1">生理性別（NFHS-5 指標）</span>
+                          <select value={profile.gn} onChange={(e) => setProfile({ ...profile, gn: e.target.value })} className="w-full p-2 rounded-lg border border-[var(--edge)] bg-[var(--card)]">
+                            {Object.values(GENDERS).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                          </select>
+                        </label>
+                      </div>
+                      <button onClick={() => startNewGame(profile)} className="theme-btn-secondary w-full py-2.5 rounded-xl font-bold text-sm">
+                        以指定背景開始模擬
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* PLAY SCREEN */}
+            {screen === "play" && (
+              <div className="space-y-4 animate-fade-in">
+                {/* Timeline & Profile Chips */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="px-2.5 py-1 rounded-full font-bold theme-sub">{REGIONS[profile.rg].short}</span>
+                    <span className="px-2.5 py-1 rounded-full font-bold theme-sub">{RELIGIONS[profile.rl].name}</span>
+                    <span className="px-2.5 py-1 rounded-full font-bold theme-sub">{CLASSES[profile.cl].name}</span>
+                    <span className="px-2.5 py-1 rounded-full font-bold theme-sub">{GENDERS[profile.gn].name}</span>
+                  </div>
+                  <div className="font-bold" style={{ color: "var(--saf)" }}>
+                    第 {qi + 1} / 12 題｜{currentQ.age} 歲・{STAGES[currentQ.stage]}
+                  </div>
+                </div>
+
+                {/* Progress Bar */}
+                <div className="w-full h-2 rounded-full overflow-hidden border border-[var(--edge)]" style={{ background: "var(--card-sub)" }}>
+                  <div className="h-full transition-all duration-300" style={{ width: `${((qi + 1) / 12) * 100}%`, background: "var(--saf)" }} />
+                </div>
+
+                {/* Question Card */}
+                <div className="theme-card rounded-2xl p-4 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded text-xs font-bold text-white" style={{ background: "var(--indigo)" }}>
+                      {currentQ.code}
+                    </span>
+                    <span className="text-xs opacity-75">{currentQ.pages}</span>
+                  </div>
+
+                  <h2 className="font-serif-tc text-xl sm:text-2xl font-bold" style={{ color: "var(--ink)" }}>
+                    {currentQ.title}
+                  </h2>
+
+                  <SceneSVG qIndex={qi} region={profile.rg} religion={profile.rl} />
+
+                  <p className="text-sm sm:text-base font-medium leading-relaxed">{currentQ.prompt}</p>
+                  <p className="text-sm sm:text-base font-bold leading-relaxed" style={{ color: "var(--indigo)" }}>
+                    {currentQ.question}
+                  </p>
+
+                  {/* 5 Options */}
+                  <div className="space-y-2.5 pt-2">
+                    {currentQ.options.map((opt, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => handleChoose(opt)}
+                        className="w-full text-left p-3.5 rounded-xl border-2 border-[var(--edge)] hover:border-[var(--saf)] hover:translate-x-1 transition-all flex items-start gap-3"
+                        style={{ background: "var(--bg)" }}
+                      >
+                        <span className="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-bold text-white mt-0.5" style={{ background: "var(--saf)" }}>
+                          {idx + 1}
+                        </span>
+                        <span className="text-sm sm:text-base font-medium leading-snug">{opt.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* END SCREEN: 生命史田野檔案卡 */}
+            {screen === "end" && (
+              <div className="space-y-6 animate-fade-in">
+                <div className="theme-card rounded-2xl p-5 sm:p-7 space-y-6">
+                  <div className="flex flex-col sm:flex-row items-center gap-4 border-b border-[var(--edge)] pb-5">
+                    <StampSVG grade={gradeInfo.grade} />
+                    <div className="text-center sm:text-left space-y-1">
+                      <div className="text-xs font-bold tracking-widest uppercase" style={{ color: "var(--saf)" }}>
+                        生命史田野檔案卡｜{earlyEndReason ? "提早落幕" : "完整 12 題結算"}
+                      </div>
+                      <h2 className="font-serif-tc text-2xl sm:text-3xl font-black" style={{ color: "var(--indigo)" }}>
+                        {gradeInfo.title}
+                      </h2>
+                      <p className="text-sm opacity-85">{gradeInfo.desc}</p>
+                      <div className="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-1 text-xs">
+                        <span className="px-2 py-0.5 rounded theme-sub">{REGIONS[profile.rg].short}</span>
+                        <span className="px-2 py-0.5 rounded theme-sub">{RELIGIONS[profile.rl].name}</span>
+                        <span className="px-2 py-0.5 rounded theme-sub">{CLASSES[profile.cl].name}</span>
+                        <span className="px-2 py-0.5 rounded theme-sub">{GENDERS[profile.gn].name}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Final Stats */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="p-3 rounded-xl theme-sub text-center">
+                      <div className="text-xs opacity-75">最終資本</div>
+                      <div className={`text-lg font-bold ${stats.m < 0 ? "text-[var(--bad)]" : ""}`}>{fmtINR(stats.m)}</div>
+                    </div>
+                    <div className="p-3 rounded-xl theme-sub text-center">
+                      <div className="text-xs opacity-75">身心健康</div>
+                      <div className="text-lg font-bold">{stats.h}%</div>
+                    </div>
+                    <div className="p-3 rounded-xl theme-sub text-center">
+                      <div className="text-xs opacity-75">社群認同</div>
+                      <div className="text-lg font-bold">{stats.c}%</div>
+                    </div>
+                    <div className="p-3 rounded-xl theme-sub text-center">
+                      <div className="text-xs opacity-75">學識／技能</div>
+                      <div className="text-lg font-bold">Lv.{stats.e}</div>
+                    </div>
+                  </div>
+
+                  {/* Summary Path */}
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-sm" style={{ color: "var(--indigo)" }}>你的南亞人生軌跡（共完成 {history.length} 題）</h3>
+                    <div className="grid sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+                      {history.map((h, i) => (
+                        <div key={i} className="p-2.5 rounded-lg border border-[var(--edge)] text-xs" style={{ background: "var(--bg)" }}>
+                          <div className="font-bold" style={{ color: "var(--saf)" }}>Q{h.q.id}（{h.q.age}歲）{h.q.title}</div>
+                          <div className="opacity-85 mt-0.5">{h.opt.label}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button
+                      onClick={() => {
+                        const txt = `【恆河畔的十字路口：生命史田野檔案卡】\n評級：${gradeInfo.grade} 級（${gradeInfo.title}）\n背景：${REGIONS[profile.rg].short}｜${RELIGIONS[profile.rl].name}｜${CLASSES[profile.cl].name}｜${GENDERS[profile.gn].name}\n最終指標：資本 ${fmtINR(stats.m)}｜健康 ${stats.h}%｜認同 ${stats.c}%｜學識 Lv.${stats.e}\n完成題數：${history.length}/12`;
+                        copyText(txt);
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2500);
+                      }}
+                      className="theme-btn-secondary flex-1 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2"
+                    >
+                      <Ic name={copied ? "CheckCircle2" : "Copy"} size={18} />
+                      {copied ? "已複製檔案摘要！" : "複製檔案文字摘要"}
+                    </button>
+                    <button
+                      onClick={() => startNewGame()}
+                      className="theme-btn-primary flex-1 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2"
+                    >
+                      <Ic name="RotateCcw" size={18} /> 再投胎一次
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </main>
+
+          {/* OUTCOME MODAL */}
+          {activeOutcome && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/65 backdrop-blur-sm animate-fade-in">
+              <div className="theme-card w-full max-w-lg rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold px-2.5 py-1 rounded text-white" style={{ background: "var(--saf)" }}>
+                    選擇結果與課綱對照
+                  </span>
+                  <span className="text-xs opacity-75">{activeOutcome.q.code}</span>
+                </div>
+                <p className="text-sm sm:text-base font-bold leading-relaxed">{activeOutcome.opt.res}</p>
+                <div className="flex flex-wrap gap-2 text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-full theme-sub" style={{ color: activeOutcome.realDm < 0 ? "var(--bad)" : "var(--good)" }}>
+                    資本 {activeOutcome.realDm >= 0 ? "+" : ""}{fmtINR(activeOutcome.realDm)}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full theme-sub" style={{ color: activeOutcome.realDh < 0 ? "var(--bad)" : "var(--good)" }}>
+                    健康 {activeOutcome.realDh >= 0 ? "+" : ""}{activeOutcome.realDh}%
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full theme-sub" style={{ color: activeOutcome.realDc < 0 ? "var(--bad)" : "var(--good)" }}>
+                    認同 {activeOutcome.realDc >= 0 ? "+" : ""}{activeOutcome.realDc}%
+                  </span>
+                  {activeOutcome.realDe !== 0 && (
+                    <span className="px-2.5 py-1 rounded-full theme-sub" style={{ color: "var(--indigo)" }}>
+                      學識 {activeOutcome.realDe > 0 ? "+" : ""}{activeOutcome.realDe}
+                    </span>
+                  )}
+                </div>
+                <div className="p-3 rounded-xl theme-sub text-xs space-y-1.5">
+                  <div className="font-bold" style={{ color: "var(--indigo)" }}>📊 課本關鍵數據卡</div>
+                  <p>{activeOutcome.q.dataCard}</p>
+                  <div className="font-bold pt-1" style={{ color: "var(--saf)" }}>🤔 大考素養反思</div>
+                  <p>{activeOutcome.q.reflect}</p>
+                </div>
+                <button
+                  onClick={handleNext}
+                  className="theme-btn-primary w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2"
+                >
+                  {qi + 1 >= 12 ? "查看生命史田野檔案卡" : `進入下一題（${questions[qi + 1].age} 歲）`}
+                  <Ic name="ArrowRight" size={18} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* FATE SHOCK MODAL */}
+          {activeShock && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/75 backdrop-blur-sm animate-fade-in">
+              <div className="theme-card w-full max-w-md rounded-2xl p-5 border-2 border-[var(--bad)] space-y-4">
+                <div className="flex items-center gap-2 font-serif-tc font-bold text-lg" style={{ color: "var(--bad)" }}>
+                  <Ic name="AlertTriangle" size={24} /> 命運黑天鵝事件！
+                </div>
+                <h3 className="font-bold text-base">{activeShock.title}</h3>
+                <p className="text-xs opacity-75">{activeShock.source}</p>
+                <p className="text-sm leading-relaxed">{activeShock.text}</p>
+                <div className="space-y-2">
+                  {activeShock.choices.map((ch, i) => (
+                    <button
+                      key={i}
+                      onClick={() => handleShockChoice(ch)}
+                      className="w-full p-3 rounded-xl border border-[var(--edge)] hover:border-[var(--saf)] text-left text-sm font-bold theme-sub"
+                    >
+                      {ch.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CRISIS RESCUE MODAL */}
+          {crisisModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm animate-fade-in">
+              <div className="theme-card w-full max-w-md rounded-2xl p-5 border-4 border-[var(--bad)] space-y-4">
+                <div className="flex items-center gap-2 font-serif-tc font-black text-xl" style={{ color: "var(--bad)" }}>
+                  <Ic name="ShieldAlert" size={28} /> 絕境警報：{crisisModal}
+                </div>
+                <p className="text-sm leading-relaxed">
+                  你的人生指標已觸及臨界線。一生只有 <b>1 次絕境翻盤救援機會</b>（宗教急難救濟／跨邦重建，將指標拉回最低安全線）。是否接受？
+                </p>
+                <div className="flex gap-3">
+                  <button onClick={() => handleRescue(true)} className="theme-btn-primary flex-1 py-3 rounded-xl font-bold text-sm">
+                    動用唯一救援機會
+                  </button>
+                  <button onClick={() => handleRescue(false)} className="theme-sub flex-1 py-3 rounded-xl font-bold text-sm border border-[var(--edge)]">
+                    放棄並結算結局
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* REFERENCE DRAWER */}
+          <ReferenceDrawer open={refOpen} onClose={() => setRefOpen(false)} currentRegion={profile.rg} />
+
+          <footer className="text-center text-xs py-4 opacity-60">
+            依據 108 課綱龍騰版高中地理（南亞單元 `地Cc-V-1`～`地Cc-V-4`）製作・支援淺色羊皮紙與深色靛藍主題
+          </footer>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
