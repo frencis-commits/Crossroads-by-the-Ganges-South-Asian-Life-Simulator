@@ -1,1745 +1,282 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>季風下的背包客：南亞 80 景與危機</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --parchment: #f4ebd8;
-      --parchment-deep: #e8dac0;
-      --paper: #fdfaf2;
-      --ink: #241e18;
-      --ink-muted: #5c5042;
-      --ocean: #1b365d;
-      --ocean-deep: #102440;
-      --green: #2d6a4f;
-      --indigo: #2e4073;
-      --amber: #b86b00;
-      --orange: #c9561e;
-      --brick: #9b2226;
-      --edge: #ccb996;
-      --shadow: 0 10px 30px rgba(27, 54, 93, 0.14);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
-      background-color: var(--parchment);
-      color: var(--ink);
-      overflow-x: hidden;
-    }
-    .font-serif-tc { font-family: 'Noto Serif TC', Georgia, serif; }
-    .atlas-card {
-      background: var(--paper);
-      border: 1.5px solid var(--edge);
-      box-shadow: var(--shadow);
-    }
-    .atlas-sub {
-      background: var(--parchment-deep);
-      border: 1px solid var(--edge);
-    }
-    .btn-primary {
-      background: var(--orange);
-      color: #fff;
-      transition: transform 0.12s ease, filter 0.12s ease;
-    }
-    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn-primary:active { transform: translateY(0); }
-    .btn-secondary {
-      background: var(--ocean);
-      color: #fff;
-      transition: transform 0.12s ease, filter 0.12s ease;
-    }
-    .btn-secondary:hover { filter: brightness(1.12); transform: translateY(-1px); }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .fade-in { animation: fadeIn 0.25s ease forwards; }
-    @keyframes pulseBorder {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(155, 34, 38, 0.55); }
-      50% { box-shadow: 0 0 0 6px rgba(155, 34, 38, 0); }
-    }
-    .crisis-ring { animation: pulseBorder 1.5s infinite; border-color: var(--brick) !important; }
-    .map-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-    }
-    .map-header {
-      flex-shrink: 0;
-    }
-    .map-viewport {
-      position: relative;
-      flex: 1 1 0%;
-      width: 100%;
-      min-height: 360px;
-      overflow: hidden;
-    }
-    #map-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: grab;
-      touch-action: none;
-    }
-    #map-canvas:active { cursor: grabbing; }
-    /* Custom thin scrollbar */
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: var(--parchment); }
-    ::-webkit-scrollbar-thumb { background: var(--edge); border-radius: 99px; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; }
-    }
-  </style>
+<meta charset="utf-8">
+<title>恆河畔的十字路口：南亞人生模擬器</title>
+<meta name="claude:search" content="繁體中文的高中地理人生模擬遊戲：隨機抽到南亞出生地區、宗教與家庭背景，經歷 8 個人生階段的取捨，涵蓋種姓與保留制度、綠色革命、BPO 與成衣代工、飲食戒律、婚姻、社會資本、霧霾熱浪與三角洲風暴潮、宗教生死觀。每次選擇有地理與文化解析，結尾生成可截圖的生命史田野檔案卡。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide-react@0.383.0/dist/umd/lucide-react.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<style>
+:root{--bg:#f6edd9;--card:#fffaeb;--ink:#2a2118;--muted:#6a5a44;--indigo:#2b3a7a;--saf:#b85200;--saf-ink:#fffaeb;--edge:#d1b88a;--good:#2f6b3a;--bad:#9c2f23;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141a33;--card:#1f2748;--ink:#f3e8d0;--muted:#b9b09a;--indigo:#aab6f0;--saf:#f29a45;--saf-ink:#1a1205;--edge:#4a5688;--good:#6cc27c;--bad:#f08577}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141a33;--card:#1f2748;--ink:#f3e8d0;--muted:#b9b09a;--indigo:#aab6f0;--saf:#f29a45;--saf-ink:#1a1205;--edge:#4a5688;--good:#6cc27c;--bad:#f08577}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;line-height:1.75}
+h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.card{background:var(--card);border:2px solid var(--edge);border-radius:10px}
+.muted{color:var(--muted)}.ind{color:var(--indigo)}.saf{color:var(--saf)}.good{color:var(--good)}.bad{color:var(--bad)}
+.btn{background:var(--saf);color:var(--saf-ink);font-weight:700;border-radius:8px;padding:12px 28px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.opt{display:block;width:100%;text-align:left;padding:16px 18px;cursor:pointer}
+.opt:hover{border-color:var(--saf)}
+.chip{display:inline-block;border:1.5px solid var(--edge);border-radius:999px;padding:1px 12px;font-size:15px;margin:2px 4px 2px 0}
+button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:2px solid var(--edge);padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-  <div id="app" class="min-h-screen flex flex-col"></div>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo}=React;
+const Ic=({n,...p})=>{const C=(window.LucideReact||{})[n];return C?<C {...p}/>:null};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=v=>Math.max(1,Math.min(100,v));
+const R=n=>"₹ "+Math.round(n).toLocaleString("en-IN");
+const sg=n=>(n>=0?"+":"−")+Math.abs(n).toLocaleString("en-IN");
 
-  <script>
-  (function() {
-    "use strict";
+const RG={
+ v:{name:"印度恆河中游平原（瓦拉納西周邊）",short:"瓦拉納西周邊",icon:"Landmark",maj:"h",tags:["熱帶季風氣候核心區","印度教聖地","人口高度密集","傳統農業與宗教文化重鎮"]},
+ p:{name:"旁遮普邦（跨印巴邊界文化區）",short:"旁遮普",icon:"Wheat",maj:"s",tags:["印度河支流沖積扇","綠色革命小麥與稻米高產區","錫克教發源地","印巴分治地緣敏感帶"]},
+ d:{name:"孟加拉達卡近郊（恆河－布拉馬普特拉河三角洲）",short:"達卡近郊",icon:"Waves",maj:"i",tags:["低窪氾濫平原","全球成衣代工（RMG）重鎮","西南季風暴潮與海平面上升威脅"]}};
+const RL={h:{name:"印度教",en:"Hinduism",icon:"Flower2"},i:{name:"伊斯蘭教",en:"Islam",icon:"Moon"},s:{name:"錫克教",en:"Sikhism",icon:"Shield"},b:{name:"佛教",en:"Buddhism（如斯里蘭卡或拉達克邊境社群）",icon:"Sparkles"}};
+const CL={l:{name:"傳統地主／自耕農家庭",icon:"Home",m:800000,e:0,c:5},m:{name:"都市新興受教育中產家庭",icon:"Building2",m:400000,e:1,c:0},p:{name:"無地佃農／都市非正式部門（貧民窟）勞工家庭",icon:"Hammer",m:60000,e:-1,c:-5}};
+const STAGES=[{i:"Baby",t:"童年與求學",a:"10 歲"},{i:"GraduationCap",t:"高等教育與遷徙",a:"22 歲"},{i:"Heart",t:"婚姻與家族契約",a:"28 歲"},{i:"Factory",t:"產業轉型與環境衝擊",a:"45 歲"},{i:"Sunset",t:"晚年歸宿與終章",a:"70 歲"}];
+const O=(t,out,m=0,h=0,c=0,e=0,rec)=>({t,out,m,h,c,e,rec});
 
-    // =========================================================================
-    // 1. Web Audio API 輕量合成音效引擎
-    // =========================================================================
-    const SFX = {
-      ctx: null,
-      enabled: true,
-      init() {
-        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (this.ctx && this.ctx.state === "suspended") {
-          this.ctx.resume().catch(() => {});
-        }
-      },
-      tone(freq, dur, type = "sine", vol = 0.08, delay = 0) {
-        if (!this.enabled) return;
-        try {
-          this.init();
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + dur + 0.02);
-        } catch (e) {}
-      },
-      step() { this.tone(190 + Math.random() * 40, 0.06, "triangle", 0.04); },
-      arrive() { this.tone(523, 0.12, "sine", 0.07); this.tone(659, 0.18, "sine", 0.07, 0.08); },
-      good() { this.tone(440, 0.14, "sine", 0.07); this.tone(554, 0.14, "sine", 0.07, 0.09); this.tone(659, 0.28, "sine", 0.07, 0.18); },
-      scam() { this.tone(320, 0.12, "sawtooth", 0.06); this.tone(240, 0.18, "sawtooth", 0.06, 0.12); },
-      danger() { this.tone(110, 0.35, "sawtooth", 0.09); this.tone(82, 0.45, "triangle", 0.09, 0.18); },
-      ending() {
-        [392, 494, 587, 784].forEach((f, i) => this.tone(f, 0.35, "sine", 0.07, i * 0.12));
-      }
-    };
+const T1={
+ h:()=>({scene:"節慶清晨，全家到河邊沐浴祈福。祖母叮囑你要守「潔淨」的規矩，不可碰不同迦提（Jati）的人用過的器皿。你的玩伴恰好屬於另一個迦提，正邀你一起玩水。",
+  opts:[O("跟著家人，守規矩沐浴並避開玩伴","長輩稱讚你懂事，家族關係更穩固。但河水受生活污水污染，你回家後腹瀉了好幾天。",0,-8,10),
+   O("和玩伴一起玩水，不管那些規矩","你交到跨社群的朋友，視野變寬；但長輩當眾責備你「不懂規矩」。",0,0,-10),
+   O("藉口身體不適，只在家中神龕前祈禱","你避開了衝突與髒水，但鄰居私下議論你不參加社群儀式。",0,2,-5)],
+  note:"【種姓制度與保留制度】瓦爾納（Varna）與迦提（Jati）形成職業與婚姻的社會分層，並與「潔淨／不潔」觀念連結。印度憲法已廢除賤民制、禁止種姓歧視，並以「保留制度」保障弱勢群體的教育與公職名額，但鄉村的通婚與社會網絡仍受迦提隱性影響。恆河被視為聖河，卻因人口稠密、污水排入而水質惡化，顯示宗教空間與「環境負載力」的衝突。"}),
+ i:x=>({scene:x.rg==="d"?"週五聚禮日，父親帶你到社區清真寺。在這個多數為穆斯林的社會裡，清真寺同時是祈禱、辦學與互助的中心。":"週五聚禮日，父親帶你到社區清真寺。晚餐時，長輩談起 1947 年印巴分治時家族的遷徙與離散；在你居住的地區，穆斯林屬於少數社群，因此社區格外團結，也格外敏感。",
+  opts:[O("跟父親去聚禮，加入少年古蘭經班與社群互助","你融入社群，深受長輩疼愛；但課後時間被宗教學習占滿，功課進度落後。",0,0,12),
+   O("進入宗教學校（Madrasa）全日學習古蘭經","宗教基礎紮實、社群認同感很高；但數學與英語等世俗學科薄弱，日後升學與就業選擇較受限。",0,0,16,-1),
+   O("就讀一般學校，並結交不同宗教的朋友","你的英語與數理進步快、人脈廣；但有長輩擔心你「疏離社群」。",0,0,-6,1)],
+  note:"【印巴分治與宗教空間】1947 年英屬印度依宗教分治為印度與巴基斯坦（1971 年東巴基斯坦獨立為孟加拉），造成大規模遷徙與暴力，至今影響跨邊界群體的歷史記憶與地緣敏感度。清真寺與宗教學校是社群凝聚的核心空間，也反映不同家庭對教育資源的取向。"}),
+ s:()=>({scene:"你隨家人到阿姆利則的金廟（Harmandir Sahib）。長廊裡志工正準備 Guru ka Langar（共食廚房）：不論宗教、階級與性別，所有人都席地而坐共食。家人期待你參與服務（Sewa）。",
+  opts:[O("整天幫忙切菜、洗碗，投入 Sewa","你體會到服務與平等的精神，長輩很欣慰；但累壞了，也荒廢了功課。",0,-4,10),
+   O("邀請不同背景的同學一起來共食","同學驚訝於不問階級與宗教的共食，你也更懂平等的實踐；但家中有長輩擔心你帶外人進來。",0,0,4),
+   O("吃完就離開，趕去補習班","成績進步了，但錯過社群交流，長輩覺得你「只顧功課」。",0,0,-6,1)],
+  note:"【Langar 與宗教平等】錫克教創始人那納克（Guru Nanak）倡導平等，Langar 讓不同種姓與宗教者同席共食，挑戰了建立在潔淨觀念上的社會階序。錫克教發源於旁遮普，阿姆利則的金廟是重要的宗教空間；然而農村地主與勞工之間仍存在社會距離，顯示理想與日常的落差。"}),
+ b:()=>({scene:"衛塞節（Vesak）前後，家人帶你到寺院供僧、點燈（在斯里蘭卡是佛寺，在拉達克是 Gompa）。同學則約你去節慶市集。",
+  opts:[O("陪家人供僧、聽僧人說法","你學會靜心與知足，長輩很高興；市集的歡樂卻錯過了。",0,3,10),
+   O("去節慶市集和朋友玩","你玩得開心、人緣好；但家人覺得你不夠虔誠。",0,2,-6),
+   O("申請到寺院短期出家學習","僧人教你讀寫與經典，社群很尊敬你；但家中少了一個幫手，也與同齡人疏遠。",-5000,0,12,1)],
+  note:"【佛教的起源與擴散】佛教緣起於恆河平原（鹿野苑就在瓦拉納西附近），後來在印度本土的信徒比例大幅下降，重心移向周邊地區：斯里蘭卡以上座部佛教為主，拉達克為藏傳佛教。寺院同時是宗教、教育與社群網絡的核心，顯示宗教的「傳播與擴散」會隨地理與歷史重新分布。"})
+};
+const T2={
+ v:{scene:"你 18 歲。村裡的中學師資不足，考大學幾乎得靠城市補習，城鄉教育落差明顯。家人希望你有個「穩妥的出路」。",
+  note:"【城鄉教育落差與保留制度】恆河平原人口稠密、農村教育資源不足，造成人力資本與區域發展的差距。印度「保留制度（Reservation System）」依表列種姓（SC）、表列部落（ST）與其他落後階級（OBC）保障教育與公職名額，用意在矯正歷史上的結構性不平等；適用資格依法規與個人身分而定，並非人人適用，其成效與公平性在社會上也持續被討論。",
+  stay:O("留鄉接手家中的田地與小生意","收入穩定、家人安心，也守住地方人脈；但你放棄了升學機會。",50000,-2,12,0,"留鄉接手家業")},
+ p:{scene:"你 18 歲。家裡的小麥與稻米靠抽取地下水灌溉，近年水位逐年下降，土壤出現鹽鹼化，肥料卻越用越多。家人希望你接手農地。",
+  note:"【綠色革命】1960 年代引進高產品種（HYV）、化學肥料與灌溉，讓旁遮普成為印度的糧倉。代價是地下水過度抽取導致水位下降、土壤鹽鹼化、肥料農藥依賴與農民債務，使農業逼近「環境負載力」的極限。同時，教育與升學機會集中在大城市，形成城鄉落差。",
+  stay:O("留鄉接手農地，繼續種高產作物","綠色革命的高產作物仍提供收入；但抽水成本上升、土壤變差，你也擔心債務。",40000,-5,12,0,"留鄉務農")},
+ d:{scene:"你 18 歲。家在低窪的氾濫平原：每年夏季西南季風帶來洪水，近年海平面上升又讓鹽水沿河入侵，農地減產。",
+  note:"【低窪三角洲的環境脆弱度】恆河－布拉馬普特拉河三角洲地勢低平，易受季風洪水、河岸侵蝕與熱帶氣旋風暴潮侵襲；海平面上升使鹽水入侵、土壤鹽化，降低農業生產力，也促使農村人口遷往都市，形成「環境推力」。",
+  stay:O("留在家鄉，協助家裡重建與耕作","你與家人共度難關，社群互助很強；但洪患與鹽害使收入下滑。",-20000,-8,12,0,"留鄉重建")}
+};
+const FOOD={
+ h:{scene:"你任職的跨國公司在高級餐廳宴請客戶，主菜是牛排，同事笑著說「入境隨俗」。你自小被教導牛是神聖的動物，也在意飲食的「潔淨」。",
+  o:[O("婉拒並改點素食，坦率說明信仰","客戶尊重你的立場，家鄉的人也稱讚；但氣氛略顯拘謹，合約條件稍有讓步。",-30000,0,8,0,"婉拒牛肉，堅守素食"),
+     O("低調只吃配菜與甜點，不多解釋","沒有人起衝突，但你餓著肚子應酬，也略感委屈。",-10000,-3,3,0,"低調迴避牛肉"),
+     O("為了談成合約，吃下牛肉","合約順利簽下；但你充滿罪惡感與壓力，傳回家鄉後被視為犯忌。",80000,-12,-20,0,"為合約破戒吃牛肉")],
+  note:"【飲食禁忌與潔淨階序】印度教視牛為神聖，多數信徒不食牛肉，並有「潔淨／不潔」的飲食階序。"},
+ i:{scene:"商務晚宴上，餐點含豬肉與酒精，同事替你點了「招牌菜」。清真（Halal）飲食要求避免豬肉與酒精，肉品也須符合屠宰規範。",
+  o:[O("婉拒並要求清真或海鮮素食","對方很快調整菜單並表示尊重；但你顯得「麻煩」，合約條件稍有讓步。",-30000,0,8,0,"堅守清真（Halal）飲食"),
+     O("低調點魚與蔬菜，不喝酒","順利度過晚宴，但你被同事開玩笑「不合群」。",-10000,-3,3,0,"低調避開非清真食物"),
+     O("為了氣氛吃下並喝一點酒","合約順利簽下；但你充滿罪惡感，消息傳回社群後備受議論。",80000,-12,-20,0,"為合約破戒")],
+  note:"【清真飲食與商業文化】伊斯蘭教禁食豬肉與飲酒，並要求清真（Halal）屠宰規範；清真認證已成為全球食品與餐旅的重要產業標準。"},
+ s:{scene:"公司導入新的安全與服裝規範，主管暗示頭巾（Dastar）與留長髮不夠「整齊」。五K聖物（Kesh 未剃髮、Kangha 木梳、Kara 鐵手鐲、Kachera 短褲、Kirpan 小刀）是信仰的核心象徵。",
+  o:[O("堅持配戴頭巾與五K，並向人資申請宗教調適","公司最後同意以符合安全規範的方式讓你保留頭巾；但你的晉升被延後。",-40000,0,10,0,"堅持頭巾與五K聖物"),
+     O("保留頭巾與鬚髮，Kirpan 改為象徵性小型","你在規範與信仰間取得折衷，雙方都勉強接受。",-10000,-2,3,0,"折衷處理五K規範"),
+     O("剃髮、拿下頭巾以融入職場","你快速升遷、薪資更高；但感到自我認同動搖，家人與社群深感失望。",90000,-12,-25,0,"為融入職場剃髮去頭巾")],
+  note:"【宗教象徵與職場規範】錫克教男性配戴頭巾（Dastar），五K象徵紀律、平等與勇氣。許多國家的法規允許宗教裝束的合理調適，但各企業的實務不一。"},
+ b:{scene:"應酬時主管勸酒，並端上海鮮與肉類。佛教徒受持「五戒」（不殺生、不偷盜、不邪淫、不妄語、不飲酒），許多信徒吃素或避免親手殺生；實踐程度因宗派與地區而異。",
+  o:[O("婉拒酒肉，改吃素食並說明五戒","對方客氣尊重，你保持心安；但缺少把酒言歡的交情，生意進展慢一些。",-30000,0,8,0,"婉拒酒肉、守五戒"),
+     O("只用茶代酒、少量用餐","你勉強維持禮數，心裡有些掙扎。",-10000,-3,3,0,"以茶代酒，少量用餐"),
+     O("入境隨俗，喝酒吃肉","生意談成、關係變好；但你內心不安，社群也有人搖頭。",80000,-8,-15,0,"入境隨俗，破五戒")],
+  note:"【五戒與在地化】佛教的戒律在不同宗派與地區有不同詮釋，斯里蘭卡上座部與拉達克藏傳佛教的飲食習慣並不相同，顯示宗教的「在地化」。"}
+};
+const FOODNOTE="跨國企業的全球化職場與在地宗教規範相遇時，個人必須在「經濟機會」與「文化認同」之間權衡；飲食禁忌也塑造了地方的食物生產與消費地景。";
+const NET={h:"同迦提的商業同盟與家族商號",i:"哈瓦拉（Hawala）等基於信任的非正式匯款與互助網絡",s:"海外錫克僑民網絡（加拿大、英國等）與宗教社群互助",b:"寺院與同社群的互助會"};
+const RIT={
+ h:{home:"你回到瓦拉納西，在瑪尼卡尼卡河壇（Manikarnika Ghat）火葬，骨灰撒入恆河，家人祈願你脫離生死輪迴，達到「摩克沙（Moksha）」。",away:"你在所在城市的火葬場火化，家人日後把骨灰帶到恆河或其支流灑放，延續對「摩克沙（Moksha）」的期盼。",
+  note:"瓦拉納西的恆河河壇是印度教朝聖與火葬的「宗教地景」，也帶來水質與木柴燃燒的環境議題，電熱火葬場是替代方案。"},
+ i:{home:"依「速葬、簡葬」原則，遺體經清洗後以白色殮布（Kafan）包裹，社群為你舉行殯禮禱告（Janazah），在家鄉墓園土葬，遺體朝向麥加（Qibla）方向，等待末日審判。",away:"遺體依同樣的速葬與簡葬原則處理，在所在城市的穆斯林墓園土葬並朝向麥加；都市土地緊縮、墓位不易取得，家人費了一番功夫。",
+  note:"速葬與簡葬反映平等與簡樸的價值；但高密度都市的墓地用地不足，是宗教實踐面臨的空間限制。"},
+ s:{home:"遺體火葬，家人誦唱 Kirtan Sohila 並舉行 Ardas 祈禱，骨灰撒入故鄉流動的河水，不立墓碑，象徵回歸自然與神的旨意。",away:"遺體在所在城市火葬，家人誦唱 Kirtan Sohila，骨灰撒入附近流動的河水，不立墓碑，象徵回歸自然。",
+  note:"不立墓碑的做法避免身分與階級的標示，與錫克教平等的價值一致；河流也成為連結生死的「宗教空間」。"},
+ b:{home:"僧人在故鄉寺院為你誦經，家人布施並迴向功德；你在平靜的正念中面對無常，並依在地習俗火化，以「涅槃（Nirvana）」作為終極解脫的願景。",away:"僧人在所在城市的佛寺為你誦經，家人布施並迴向功德；你在平靜的正念中面對無常，依在地習俗火化，以「涅槃（Nirvana）」為解脫的願景。",
+  note:"佛教強調無常與緣起，喪葬儀式隨斯里蘭卡與拉達克等地的在地文化而有差異，顯示宗教的在地化。"}
+};
+const tierOf=c=>c>=65?["warm","社群與親友齊聚送別，許多人記得你的故事。"]:c>=35?["plain","家人安靜而簡單地完成儀式。"]:["lonely","送行的人不多，社區志工與宗教場所協助你完成儀式，孤寂卻不缺席。"];
 
-    // =========================================================================
-    // 2. 常數與設定資料
-    // =========================================================================
-    const STORAGE_KEY = "south_asia_80_atlas_v2";
+const QS=[
+ {a:10,s:0,tag:"童年與宗教空間認同",icon:"Church",build:x=>{const t=T1[x.rl](x);return{scene:t.scene,opts:t.opts,note:t.note}}},
+ {a:18,s:1,tag:"環境脆弱度與教育遷徙",icon:"GraduationCap",rk:"教育與遷徙",build:x=>{
+   const t=T2[x.rg],poor=x.cl==="p";
+   return{scene:t.scene,note:t.note,opts:[t.stay,
+    O(x.rg==="d"?"申請獎學金赴達卡市區的大學":"申請保留制度名額或獎學金，赴德里或班加羅爾求學",
+      poor?"制度與獎學金減輕了學費負擔，你順利入學，但在陌生城市孤立無援、也想念家人。":"你靠競爭性獎學金與家人積蓄赴外地就學，學費與生活費沉重，但獲得學歷與視野。",
+      poor?-30000:-120000,-6,poor?-10:-8,2,"赴大城市求學"),
+    O("提早進入勞力市場","你很快賺到錢、補貼家用；但教育資本不足，未來晉升受限。",60000,-6,0,-1,"提早進入勞力市場")]}}},
+ {a:22,s:1,tag:"全球化產業鏈的職業抉擇",icon:"Briefcase",rk:"職業",build:x=>({
+   scene:"你 22 歲，南亞正受全球化帶動產業轉型。你得決定自己的生計。",
+   note:"【國際分工與產業轉型】南亞在全球化中依比較優勢分工：班加羅爾（印度矽谷）以英語人才與時差承接 BPO（業務流程外包）與軟體外包；孟加拉成衣業（RMG）以低工資承接快時尚代工，2013 年拉納廣場大樓倒塌凸顯工安與勞動權益問題；大吉嶺與阿薩姆茶園、德干高原黑土棉花與香料則屬高附加價值的經濟作物與出口農業，受氣候與國際價格波動影響。",
+   opts:[O("進入班加羅爾或海德拉巴的 BPO／軟體園區",x.e>0?"你憑著學歷與英語順利進入園區，薪資不錯；但輪夜班打亂作息，也離家千里。":"缺少高等教育，你只能做低階客服，薪資有限，但仍比務農穩定。",x.e>0?260000:110000,-8,-8,0,"BPO／軟體園區"),
+    O("進入達卡的跨國快時尚成衣代工廠",x.rg==="d"?"成衣廠就在近郊，通勤方便、收入穩定；但長工時與悶熱的廠房使你疲憊，也擔心工安。":"你離鄉到工業區的成衣廠工作，收入穩定；但長工時、悶熱與工安風險，加上離家的孤單。",x.rg==="d"?130000:90000,-12,x.rg==="d"?0:-6,0,"成衣代工（RMG）"),
+    O("經營高附加價值的經濟作物（茶葉、棉花或香料出口）",x.cl==="l"?"你把家中土地轉作茶、棉或香料並簽下出口契約；但收入受天氣與國際價格波動。":"你缺乏土地與資本，只能替人打工或小規模嘗試，獲利有限。",x.cl==="l"?180000:60000,-4,8,0,"經濟作物與出口農業")]})},
+ {a:26,s:1,tag:"飲食禁忌與跨文化職場",icon:"Utensils",rk:"飲食與信仰實踐",build:x=>{const f=FOOD[x.rl];return{scene:f.scene,opts:f.o,note:f.note+FOODNOTE}}},
+ {a:28,s:2,tag:"婚姻市場：安排或自由",icon:"Heart",rk:"婚姻型態",build:x=>({
+   scene:"你 28 歲。家人在報紙「徵婚廣告」與婚姻網站上替你物色對象，條件寫明「同宗教、同社群」。同時，你在工作中認識了另一位來自不同宗教／社群的人，彼此情投意合。",
+   note:"【內婚制（Endogamy）】依宗教、迦提或社群內婚，是南亞維持社會界線與財產傳承的重要機制；婚姻同時是經濟與社會資本的交換（含嫁妝 Dowry 習俗，印度雖已立法禁止，實務上仍存在）。都市化、教育與網路婚姻平台正在改變擇偶方式，但家族影響力依舊強。",
+   opts:[O("接受家人安排的同社群婚姻","兩家聯姻帶來資源、人脈與社群的祝福；但你感到缺乏自主，婚後磨合期很長。",120000,-3,18,0,"安排婚姻（同社群內婚）"),
+    O("半安排：由家人介紹，深入認識後才同意","你保有自主，也維繫了家族關係，雙方家長都放心。",60000,0,8,0,"半安排婚姻"),
+    O("選擇跨宗教／跨階層自由戀愛，辦理民事婚姻",x.rg==="d"?"孟加拉的婚姻登記與宗教法規交錯，跨宗教結合在法律與社會上都更複雜，家族壓力沉重。":"依《特別婚姻法》須提前公示約 30 天，期間可能受到親屬與地方團體施壓；你們終獲法律保障，卻失去部分家族支持。",-60000,-6,-22,0,"跨宗教自由戀愛結合")]})},
+ {a:40,s:3,tag:"人際網絡與社會資本",icon:"Handshake",rk:"融資策略",build:x=>({
+   scene:`你 40 歲，想擴大事業，需要約 ₹ 400,000 的周轉資金。銀行要求抵押與完整文件，而你身邊有可求助的網絡。`,
+   note:"【社會資本與金融包容】宗教與同鄉網絡能以信任取代抵押，降低交易成本，卻可能排外並限制規模。哈瓦拉（Hawala）是依賴經紀人信任的非正式價值移轉系統，在許多地方合法或須登記，但因缺乏紀錄而受金融監管關注。正式銀行與創投要求文件與擔保，對非正式部門者門檻較高；孟加拉格萊珉銀行（Grameen Bank）開創的微型金融，則是縮小金融落差的方案。",
+   opts:[O("依靠"+NET[x.rl],x.c>=55?"憑著信任，你很快籌到低利資金，並得到夥伴與客源；但需遵守社群的潛規則，資金上限也有限。":"你的人脈網絡不夠深，只籌到少量資金。",x.c>=55?200000:80000,0,8,0,"社群互助網絡"),
+    O("向銀行與外資創投申請融資",x.e>0?"你有學歷與文件，順利拿到融資與創投支持，規模大幅擴張；但還款壓力大，也被部分親友視為「背離社群」。":"缺乏抵押與文件，只拿到小額貸款。",x.e>0?380000:(x.cl==="p"?60000:120000),-5,-8,0,"銀行與創投融資"),
+    O("加入自助小組，取得微型金融貸款","金額有限但還款穩健，小組成員互相扶持，也建立了信用紀錄。",110000,0,5,0,"微型金融與自助小組")]})},
+ {a:45,s:3,tag:"氣候變遷與都市化危機",icon:"Thermometer",rk:"環境調適",build:x=>{
+   const v=x.rg==="d"?{
+     scene:"45 歲的夏季，強烈熱帶氣旋帶來風暴潮，淹沒你家附近的低窪街區；海平面上升使鹽水入侵、飲用水短缺，高溫高濕更讓人難以工作與休息。",
+     note:"【三角洲的氣候風險與調適】熱帶氣旋風暴潮、海平面上升與鹽水入侵使低窪三角洲首當其衝。能否調適取決於資本、社群與基礎建設，國際上也討論「氣候正義」與「損失與損害（Loss and Damage）」。",
+     a:["加高屋基、設置雨水收集與淨水設備","房屋不再輕易泡水，飲水也安全許多；但花費龐大。"],
+     c:["與社區共用氣旋避難所，建立預警與互助","預警與避難讓社區減少傷亡，也凝聚了信任。"],
+     g:["遷往地勢較高的內陸城市","避開了洪患；但離開熟悉的家園與人脈。"]}:{
+     scene:x.rg==="p"?"45 歲的秋冬之際，家鄉一帶收完稻米後大量焚燒稻草，逆溫層讓濃煙滯留，PM2.5 爆表並擴散到德里一帶；夏季又有超過 45°C 的熱浪，抽水機也抽不到水。":"45 歲的冬天，恆河平原上空被濃霧般的霾害籠罩：逆溫層把污染物困在近地面，加上周邊農田焚燒稻草，PM2.5 爆表；夏季又出現超過 45°C 的熱浪與缺水。",
+     note:"【逆溫層、濕球溫度與氣候調適】冬季「逆溫層」使地面污染物難以擴散，加上稻草焚燒與車輛排放，恆河平原成為全球空污熱點。極端高溫與高濕使「濕球溫度（Wet-bulb Temperature）」逼近人體耐受極限（約 35°C），威脅戶外工作者與貧困人口。資源差異決定誰能做「調適（Adaptation）」，誰成為「氣候難民」。",
+     a:x.rg==="p"?["改用稻草還田與節水灌溉，並購置空氣清淨機與降溫設備","減少焚燒也降低用水量，家人呼吸好多了；但成本很高。"]:["購置空氣清淨機、降溫與淨水設備，加強房屋隔熱","室內空氣明顯改善，家人健康受到保護；但這筆開銷不小。"],
+     c:["加入宗教與鄰里互助：共用避難與取水、輪流照顧長者","鄰里互相照應，熬過最壞的時期，社群情誼更緊密。"],
+     g:["舉家遷往較涼爽、空氣較好的地區","環境改善；但離開熟悉的人際網絡與工作。"]};
+   return{scene:v.scene,note:v.note,opts:[
+    x.m>=150000?O(v.a[0],v.a[1],-150000,5,0,0,"投資調適設施"):O(v.a[0],"資金不足，只能做最基本的防護，健康受到影響。",-30000,-15,0,0,"資金不足，調適有限"),
+    x.c>=55?O(v.c[0],v.c[1],-20000,-3,10,0,"社群共同調適"):O(v.c[0],"社群網絡薄弱，互助有限，多數時候得自己硬撐。",-20000,-12,-3,0,"社群援助不足"),
+    x.m>=120000?O(v.g[0],v.g[1],-120000,-3,-15,0,"遷居避險"):O(v.g[0],"你匆促遷往城市邊緣的非正式聚落，居住與衛生條件不佳，成為典型的氣候難民。",-30000,-12,-20,0,"成為氣候難民")]}}},
+ {a:70,s:4,tag:"晚年歸宿與宗教生死觀",icon:"Sunset",rk:"終章儀式",build:x=>{
+   const can=x.m>=100000&&x.h>=30,given=Math.max(0,Math.round(x.m*0.8)),r=RIT[x.rl],nm=RL[x.rl].name;
+   const fin=(pre,home,c2)=>pre+(home?r.home:r.away)+tierOf(c2)[1];
+   return{scene:`你已 70 歲。回顧一生：資本 ${R(x.m)}、身心健康 ${x.h}%、社群認同 ${x.c}%。你想在哪裡走完最後一程？`,
+    note:"【宗教生死觀與空間】"+r.note,
+    opts:[O("返回故鄉與宗教聖地終老",fin(can?"你在家人陪伴下回到故鄉。":"你雖想返鄉，但旅費或體力不允許，只能留在所在城市。",can,x.c+(can?8:0)),can?-50000:0,0,can?8:0,0,nm+"儀式（"+(can?"返回故鄉":"在城市舉行")+"）"),
+     O("留在子女工作的大城市，由家人照顧",fin("你在子女的照顧下度過晚年。",false,x.c-3),0,4,-3,0,nm+"儀式（在城市舉行）"),
+     O("捐出大半財產給宗教與社區公益",fin(`你捐出大半財產（${R(given)}），社群為你舉行追思。`,false,x.c+15),-given,0,15,0,nm+"儀式（捐出財產後）")]}}}
+];
+const CONCEPT={
+ v:["環境負載力與宗教空間","恆河平原人口稠密，宗教活動、生活污水與農業共同加重河川負載，顯示宗教地景與環境永續之間的張力。"],
+ p:["綠色革命與地下水危機","高產品種、化肥與灌溉讓旁遮普糧食大增，卻造成地下水位下降、土壤鹽鹼化與稻草焚燒的空污。"],
+ d:["低窪三角洲的氣候脆弱度","季風洪水、風暴潮與海平面上升使三角洲首當其衝，調適能力取決於資本、社群與基礎建設。"],
+ h:["種姓制度與保留制度的結構張力","憲法雖廢除種姓歧視並以保留制度矯正不平等，但迦提仍隱性影響通婚與社會網絡。"],
+ i:["印巴分治與宗教空間","1947 年的分治形塑跨邊界群體的歷史記憶，清真寺等宗教空間是社群凝聚的核心。"],
+ s:["宗教平等與空間實踐","Langar 與不立墓碑等實踐，讓宗教價值落實在空間與社會階序的挑戰上。"],
+ b:["宗教的起源、擴散與在地化","佛教緣起於恆河平原卻在本土式微，今日分布於斯里蘭卡與拉達克等地，儀式隨在地文化而異。"],
+ BPO:["新國際分工與 BPO 產業","班加羅爾利用英語人才與時差承接全球外包，但夜班與離鄉的代價由勞工承擔。"],
+ RMG:["國際分工與勞動條件","孟加拉成衣業以低工資承接快時尚訂單，帶動就業，也凸顯工安與勞權問題。"],
+ CROP:["經濟作物與出口農業","茶、棉花與香料屬高附加價值作物，利潤受土地資本、氣候與國際價格影響。"]
+};
 
-    const CAT_META = {
-      nature: { label: "自然地形", color: "#2d6a4f", shape: "triangle" },
-      human:  { label: "人文宗教", color: "#2e4073", shape: "circle" },
-      econ:   { label: "經濟地緣", color: "#b86b00", shape: "square" },
-      scam:   { label: "詐騙實務", color: "#c9561e", shape: "diamond" },
-      danger: { label: "天災生死", color: "#9b2226", shape: "hex" }
-    };
-
-    const GENDERS = {
-      f: { id: "f", label: "女性", short: "女", note: "解鎖女性車廂／婦女協力社友善支線；夜間警覺與服裝禮儀要求較高。" },
-      m: { id: "m", label: "男性", short: "男", note: "提高街頭換匯、酒局詐財機率；易開啟茶館與商人長老對話。" },
-      x: { id: "x", label: "非二元／不指定", short: "多元", note: "部分保守區旅宿與邊境查驗需額外合規確認，具備中立觀察視角。" }
-    };
-
-    const AGES = {
-      youth:  { id: "youth",  label: "18–22 歲（青年背包客）", short: "青年", money: 48000, hp: 100, vig: 44, note: "體力恢復佳但預算吃緊，易受便宜無保險或同儕冒險影響。" },
-      adult:  { id: "adult",  label: "23–40 歲（青壯年）",     short: "青壯", money: 72000, hp: 96,  vig: 56, note: "資源與體力最均衡，但較易被鎖定為高價套裝詐騙目標。" },
-      mid:    { id: "mid",    label: "41–59 歲（中年壯世代）", short: "中年", money: 96000, hp: 88,  vig: 66, note: "財力寬裕、防詐直覺較強；連續酷熱健行體力消耗較快。" },
-      senior: { id: "senior", label: "60 歲以上（樂齡銀髮）",  short: "60+",  money: 112000,hp: 78,  vig: 70, note: "高山症／熱浪高風險；但獲在地長輩禮讓、文化交流好感高。" }
-    };
-
-    const GROUPS = {
-      solo:   { id: "solo",   label: "獨行（1人）",          short: "獨行",   costMult: 1.0, vigMod: 0,  note: "彈性最高、開銷最省、奇遇多；孤立與夜間風險最高。" },
-      duo:    { id: "duo",    label: "雙人（情侶／好友）",    short: "雙人",   costMult: 1.15,vigMod: 6,  note: "可互相顧行李與抓破綻；保守區禮儀與旅伴意見需磨合。" },
-      kids:   { id: "kids",   label: "家庭親子：帶兒童（3–5人）", short: "帶兒童", costMult: 1.4, vigMod: 4,  note: "腹瀉、防蚊、走失與野生動物安全考驗加重。" },
-      elder:  { id: "elder",  label: "家庭親子：帶長輩（3–5人）", short: "帶長輩", costMult: 1.45,vigMod: 8,  note: "重視無障礙如廁與醫療備援；易遇高價藥材／土產推銷。" },
-      squad:  { id: "squad",  label: "小型親友團（4–6人）",  short: "親友團", costMult: 1.35,vigMod: 2,  note: "包車攤平且夜行較安全；但易脫隊失散並成高利潤詐騙目標。" }
-    };
-
-    const SEASONS = {
-      cool:    { id: "cool",    label: "乾涼季（11–2月）",     short: "乾涼季", desc: "東北季風吹拂，全境乾爽宜人；高海拔寒冷降雪，北印冬季易有霧霾。" },
-      hot:     { id: "hot",     label: "熱季（3–5月）",       short: "熱季",   desc: "北印與塔爾沙漠極端高溫熱浪，中暑與缺水警戒頻發。" },
-      monsoon: { id: "monsoon", label: "西南季風雨季（6–9月）", short: "雨季",   desc: "阿拉伯海與孟加拉灣強降雨，西高止山與尼泊爾易崩塌，孟加拉易洪患氣旋。" }
-    };
-
-    const START_PORTS = [
-      { id: "T04", country: "印度",     city: "新德里",       visa: "需電子簽（e-Visa），無邦交仰賴駐印度代表處" },
-      { id: "T22", country: "印度",     city: "孟買",         visa: "需電子簽（e-Visa），商旅樞紐" },
-      { id: "T30", country: "印度",     city: "加爾各答",     visa: "需電子簽（e-Visa），東印門戶" },
-      { id: "T36", country: "尼泊爾",   city: "加德滿都",     visa: "落地簽相對友善，登山須另辦許可" },
-      { id: "T46", country: "巴基斯坦", city: "伊斯蘭馬巴德", visa: "簽證審查嚴格，邊境區域多限制" },
-      { id: "T55", country: "斯里蘭卡", city: "可倫坡",       visa: "需電子旅行授權（ETA）" },
-      { id: "T63", country: "孟加拉",   city: "達卡",         visa: "台灣旅客需提前辦理紙本／邀請簽證" },
-      { id: "T71", country: "不丹",     city: "帕羅",         visa: "須繳納每日永續發展費（SDF）與預約行程" },
-      { id: "T76", country: "馬爾地夫", city: "馬列",         visa: "觀光落地簽友善，注意環礁環保規定" }
-    ];
-
-    // 樞紐機場與港口網絡（禁止隨意跨海／跨區瞬移）
-    const AIRPORT_HUBS = new Set(["T04","T06","T22","T30","T32","T36","T46","T54","T55","T63","T71","T76"]);
-    const PORT_HUBS = new Set(["T22","T28","T30","T31","T34","T54","T55","T76"]);
-    const ISLAND_MALDIVES = new Set(["T76","T77","T78","T79","T80"]);
-    const ISLAND_SRILANKA = new Set(["T55","T56","T57","T58","T59","T60","T61","T62"]);
-    const BHUTAN_IDS = new Set(["T71","T72","T73","T74","T75"]);
-
-    // 經緯度換算（對應邏輯地圖 1000×760：lon 65~95 -> x 100~760, lat 2~38 -> y 740~75）
-    function getLatLon(tr) {
-      if (tr.id === "T01") return { lat: 25.07, lon: 121.23 }; // 桃園機場
-      const lon = 65 + ((tr.x - 100) / 660) * 30;
-      const lat = 38 - ((tr.y - 75) / 665) * 36;
-      return { lat, lon };
-    }
-
-    function haversineKm(a, b) {
-      if (!a || !b || a.id === b.id) return 0;
-      const p1 = getLatLon(a), p2 = getLatLon(b);
-      const R = 6371;
-      const dLat = (p2.lat - p1.lat) * Math.PI / 180;
-      const dLon = (p2.lon - p1.lon) * Math.PI / 180;
-      const s1 = Math.sin(dLat / 2), s2 = Math.sin(dLon / 2);
-      const h = s1 * s1 + Math.cos(p1.lat * Math.PI / 180) * Math.cos(p2.lat * Math.PI / 180) * s2 * s2;
-      return Math.max(10, Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(h)))));
-    }
-
-    function getLandmass(tr) {
-      if (tr.id === "T01") return "taiwan";
-      if (ISLAND_MALDIVES.has(tr.id)) return "maldives";
-      if (ISLAND_SRILANKA.has(tr.id)) return "srilanka";
-      if (BHUTAN_IDS.has(tr.id)) return "bhutan";
-      return "mainland";
-    }
-
-    function getTerrainMult(a, b, season) {
-      let mult = 1.0;
-      const mtRegions = ["拉達克","喜馬拉雅","加德滿都","波卡拉","北部山區","帕羅","廷布","山區"];
-      if (mtRegions.includes(a.region) || mtRegions.includes(b.region) || BHUTAN_IDS.has(a.id) || BHUTAN_IDS.has(b.id)) {
-        mult = Math.max(mult, 1.9);
-      }
-      if (season === "monsoon" && (
-        a.country === "孟加拉" || b.country === "孟加拉" ||
-        a.region === "西高止山" || b.region === "西高止山" ||
-        a.region === "三角洲" || b.region === "三角洲"
-      )) {
-        mult = Math.max(mult, 1.5);
-      }
-      return mult;
-    }
-
-    function getDailyQuotaMax(st) {
-      let base = 320;
-      if (st.age === "youth" && st.group === "solo") base *= 1.15;
-      else if (st.age === "senior" || st.group === "kids" || st.group === "elder") base *= 0.8;
-      else if (st.group === "squad") base *= 0.9;
-      return Math.round(base);
-    }
-
-    function findNearestAirport(tr) {
-      let best = null, bestD = Infinity;
-      for (const id of AIRPORT_HUBS) {
-        const hub = TRIGGERS.find(t => t.id === id);
-        if (!hub || getLandmass(hub) !== getLandmass(tr)) continue;
-        const d = haversineKm(tr, hub);
-        if (d < bestD) { bestD = d; best = hub; }
-      }
-      return { hub: best, dist: bestD };
-    }
-
-    function computeRouteOptions(fromTr, toTr, st) {
-      const distKm = haversineKm(fromTr, toTr);
-      const mult = getTerrainMult(fromTr, toTr, st.season);
-      const effKm = Math.round(distKm * mult);
-      const mFrom = getLandmass(fromTr), mTo = getLandmass(toTr);
-      const sameLand = mFrom === mTo;
-      const isIslandCrossing = (mFrom === "maldives" || mTo === "maldives" || mFrom === "srilanka" || mTo === "srilanka") && !sameLand;
-      const isBhutanBorder = (mFrom === "bhutan" || mTo === "bhutan") && !sameLand;
-      const isLocLock = (fromTr.id === "T51" && toTr.country === "印度") || (toTr.id === "T51" && fromTr.country === "印度");
-      const opts = [];
-
-      // 1. 陸路短程（嘟嘟車／巴士／健行）
-      if (sameLand && !isLocLock && effKm <= st.dailyMoveLeft) {
-        opts.push({
-          type: "land", label: "陸路短程（嘟嘟車／巴士／健行）", icon: "🚐",
-          days: 0, cost: Math.round(distKm * 3.5 * GROUPS[st.group].costMult), hp: -Math.min(6, Math.ceil(effKm / 90)),
-          effCost: effKm, desc: `今日配額充足，消耗等效里程 ${effKm} km，當天直達！`, ok: true
-        });
-      }
-
-      // 2. 長程火車／國道客運（同陸塊且非隔離）
-      if (sameLand && !isBhutanBorder && !isLocLock && effKm > st.dailyMoveLeft) {
-        const days = Math.max(1, Math.ceil(effKm / 680));
-        const cost = Math.round((distKm * 2.2 + days * 550) * GROUPS[st.group].costMult);
-        opts.push({
-          type: "train", label: "長程火車／國道客運", icon: "🚆",
-          days, cost, hp: -Math.min(18, days * 5),
-          effCost: 0, desc: `跨越 ${distKm} km（含地形加權 ${effKm} km），需耗時 ${days} 天。`, ok: (st.day + days <= st.maxDays)
-        });
-      }
-
-      // 3. 內陸／跨國航班（僅能從機場樞紐起飛）
-      if (AIRPORT_HUBS.has(fromTr.id) && AIRPORT_HUBS.has(toTr.id)) {
-        const isLongTransfer = (distKm > 1500) || (fromTr.country === "尼泊爾" && toTr.country === "馬爾地夫") || (fromTr.country === "馬爾地夫" && toTr.country === "尼泊爾");
-        const days = isLongTransfer ? 2 : 1;
-        const cost = Math.round((isLongTransfer ? 9500 : (mFrom === mTo ? 3600 : 5800) + distKm * 1.4) * GROUPS[st.group].costMult);
-        const viaNote = isLongTransfer ? "需經新德里／可倫坡轉機，" : "直飛航線，";
-        opts.push({
-          type: "flight", label: isLongTransfer ? "跨國轉機航班（2 段航程）" : "內陸／跨國直飛航班", icon: "✈️",
-          days, cost, hp: -2,
-          effCost: 0, desc: `${viaNote}含安檢通關耗時 ${days} 天（總價 NT$${cost.toLocaleString()}）。`, ok: (st.day + days <= st.maxDays)
-        });
-      }
-
-      // 4. 跨海渡輪／快艇（港口互通）
-      if (isIslandCrossing && PORT_HUBS.has(fromTr.id) && PORT_HUBS.has(toTr.id)) {
-        const days = distKm > 650 ? 2 : 1;
-        const cost = Math.round((1800 + distKm * 2.1) * GROUPS[st.group].costMult);
-        opts.push({
-          type: "ferry", label: "跨海渡輪／快艇", icon: "⛴️",
-          days, cost, hp: st.season === "monsoon" ? -10 : -4,
-          effCost: 0, desc: `港口對開航程約 ${distKm} km，耗時 ${days} 天${st.season === "monsoon" ? "（雨季風浪大！）" : ""}。`, ok: (st.day + days <= st.maxDays)
-        });
-      }
-
-      return { distKm, effKm, mult, sameLand, isIslandCrossing, isBhutanBorder, isLocLock, opts };
-    }
-
-    // 通用圓角矩形路徑 helper（相容舊版瀏覽器，取代 ctx.roundRect）
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
-      ctx.beginPath();
-      ctx.moveTo(x + rr, y);
-      ctx.arcTo(x + w, y, x + w, y + h, rr);
-      ctx.arcTo(x + w, y + h, x, y + h, rr);
-      ctx.arcTo(x, y + h, x, y, rr);
-      ctx.arcTo(x, y, x + w, y, rr);
-      ctx.closePath();
-    }
-
-    // =========================================================================
-    // 3. 行前整備裝備與完整 80 景觸發資料（TRIGGERS: T01–T80）
-    // =========================================================================
-    const GEAR_ITEMS = [
-      { id: "meds",      name: "常備腸胃與防蚊藥包", cost: 1800, desc: "降低飲食腹瀉、登革熱與高山反應的體力扣減。" },
-      { id: "pouch",     name: "貼身暗袋與分散錢包", cost: 1200, desc: "遭遇街頭詐騙或扒竊時，大幅減輕金錢損失。" },
-      { id: "gear",      name: "防雨登山鞋與頭燈",   cost: 3200, desc: "減少沙漠、山區崩塌與雨季惡劣路況的健康傷害。" },
-      { id: "insurance", name: "高額旅平險（含後送）", cost: 4800, desc: "遇高海拔救援、極限運動與強制費率糾紛可大額理賠。" }
-    ];
-
-    const TRIGGERS = [
-      // ---- 台灣起飛 (T01) ----
-      {
-        id: "T01", country: "台灣", region: "桃園", name: "桃園機場出發櫃檯", cat: "econ", x: 935, y: 105,
-        textbook: "台印關係與出境檢核",
-        desc: "你提著背包抵達桃園機場，地勤提醒南亞多數國家與台灣無正式邦交，簽證與急難保險務必事先確認。",
-        insight: "台灣旅客前往印度須申請 e-Visa、孟加拉須預辦簽證、不丹須預繳 SDF；海外急難主要仰賴駐印度代表處協助。",
-        choices: [
-          { l: "確認離線簽證影本、緊急聯絡人與外幣小鈔", dm: -600, dh: 0, dv: 8, dp: 5, dg: 1, r: "準備萬全！你安心通過安檢登機。" },
-          { l: "機場臨時補買高額旅遊不便險與網卡", dm: -1500, dh: 0, dv: 4, dp: 0, dg: 0, r: "雖然多花一點錢，但落地就能聯繫家人。" },
-          { l: "心急直接衝登機門，打算落地再想辦法", dm: 0, dh: -2, dv: -8, dp: -6, dg: 0, r: "沒有提前列印備份文件，入境時恐遇審查延誤。" }
-        ]
-      },
-      // ---- 印度 (T02–T35，共 34 景) ----
-      {
-        id: "T02", country: "印度", region: "旁遮普", name: "阿姆利則瓦加邊境", cat: "human", x: 256, y: 186,
-        textbook: "地緣政治與印巴分治",
-        desc: "黃昏降旗典禮現場人潮沸騰，士兵高踢正步隔著鐵門對峙，邊檢對護照與行李標記查驗嚴格。",
-        insight: "1947 年印巴分治留下的邊境傷痕，至今仍透過每日降旗儀式展現雙方的民族情感與戒備。",
-        choices: [
-          { l: "遵守動線排隊，關閉閃光燈安靜觀禮", dm: -200, dh: -2, dv: 4, dp: 2, dg: 2, r: "你近距離感受了歷史張力與邊境秩序。" },
-          { l: "向當地學者請教旁遮普分治與水源問題", dm: -300, dh: 0, dv: 3, dp: 0, dg: 2, r: "獲得珍貴的一手歷史脈絡。" },
-          { l: "擅闖管制線搶拍鐵門正面特寫", dm: -1800, dh: -6, dv: -4, dp: -14, dg: 0, r: "立刻被哨兵喝斥罰款並要求刪照！" }
-        ]
-      },
-      {
-        id: "T03", country: "印度", region: "德里", name: "月光市集夜間巷弄", cat: "scam", x: 325, y: 245,
-        textbook: "舊城高密度聚落",
-        desc: "入夜後舊德里電線盤結、人力車穿梭，一位熱心路人說主幹道封閉，示意你跟著他走進無燈窄巷。",
-        insight: "南亞舊城巷弄夜間照明不足且易迷路，遇「前方封路／節慶關閉」話術應向官方警亭或店家查證。",
-        miniGame: { q: "路人聲稱「火車站今晚封閉，跟我去旅行社改票」，最安全的做法是？", good: "自行查地圖並向車站官方窗口核實", bad: "信任熱心路人並搭上他的嘟嘟車" },
-        choices: [
-          { l: "謝絕並沿亮燈主街回地鐵站", dm: -150, dh: -2, dv: 8, dp: 0, dg: 1, r: "順利避開可能的高價包車與圍堵風險。" },
-          { l: "原地叫官方預付費 APP 嘟嘟車離開", dm: -450, dh: 0, dv: 6, dp: 0, dg: 0, r: "透明跳錶價格讓人安心。" },
-          { l: "跟著路人抄近路穿過暗巷", dm: -5500, dh: -10, dv: -12, dp: -4, dg: 0, r: "被帶往黑心旅行社，遭到包圍強迫購票！" }
-        ]
-      },
-      {
-        id: "T04", country: "印度", region: "德里", name: "新德里中央區", cat: "econ", x: 335, y: 255,
-        textbook: "印度首都與交通樞紐",
-        desc: "宏偉的殖民軸線與擁擠的鐵路總站交會，這裡是全國航空、鐵路與外事單位的心臟地帶。",
-        insight: "新德里為英國殖民規劃的行政中心，與北側舊德里有機街廓形成鮮明的空間對比。",
-        choices: [
-          { l: "搭乘德里地鐵並規劃後續鐵路長途票", dm: -800, dh: -2, dv: 4, dp: 2, dg: 1, r: "空調地鐵避開塞車，效率極高。" },
-          { l: "參觀印度門並記錄駐印度代表處位置", dm: -300, dh: 0, dv: 6, dp: 4, dg: 1, r: "記熟緊急求助動線讓你更踏實。" },
-          { l: "無防備在火車站外向黃牛買急票", dm: -4800, dh: -4, dv: -8, dp: -5, dg: 0, r: "買到無效候補假票，行程差點卡死。" }
-        ]
-      },
-      {
-        id: "T05", country: "印度", region: "德里", name: "康諾特廣場補給站", cat: "econ", x: 344, y: 263,
-        textbook: "都市商業與衛生挑戰",
-        desc: "環狀迴廊聚集連鎖餐廳、藥局與外幣兌換行，但街角流動公廁與街友問題依舊顯眼。",
-        insight: "現代商場與非正式攤販並存是南亞大都會典型景觀，建議在大型商場解決衛生與飲水補給。",
-        choices: [
-          { l: "於大型連鎖餐廳用餐並補足瓶裝水與廁紙", dm: -950, dh: 6, dv: 4, dp: 0, dg: 0, r: "乾淨飲食與冷氣休息讓你精神大振。" },
-          { l: "在銀行官方窗口兌換小額盧比", dm: -350, dh: 0, dv: 6, dp: 0, dg: 1, r: "確認每張鈔票完整無破損。" },
-          { l: "圖省錢在街邊無蓋水桶接冰塊飲料", dm: -100, dh: -16, dv: -6, dp: 0, dg: 0, r: "當天晚上立刻嚴重上吐下瀉！" }
-        ]
-      },
-      {
-        id: "T06", country: "印度", region: "拉賈斯坦", name: "齋浦爾粉紅之城", cat: "scam", x: 292, y: 298,
-        textbook: "拉賈斯坦觀光與寶石貿易",
-        desc: "風之宮殿倒映在喧鬧街頭，司機熱情提議免費載你去「親戚的寶石批發廠」只要順路拍張照。",
-        insight: "北印金三角最常見「低價車資＋免費景點」誘導進入寶石／地毯回扣店，甚至鼓吹跨國轉賣暴利騙局。",
-        miniGame: { q: "司機說「幫我進寶石廠簽到拿油票，還可批發回台灣賺三倍」，該怎麼辦？", good: "禮貌婉拒並堅持照原定景點下車", bad: "覺得賺到免費車資，進去聽說明" },
-        choices: [
-          { l: "嚴詞拒絕推銷行程，只付跳錶車費", dm: -450, dh: -2, dv: 8, dp: 0, dg: 1, r: "守住荷包，自在欣賞琥珀堡與天文台。" },
-          { l: "參觀官方博物館並記錄粉紅砂岩建築", dm: -600, dh: 0, dv: 2, dp: 0, dg: 2, r: "看見拉賈斯坦乾燥氣候下的遮陽工藝。" },
-          { l: "刷卡購買號稱可免稅高價轉售的寶石", dm: -14000, dh: -4, dv: -14, dp: 0, dg: 0, r: "回國鑑定竟是人工染色玻璃，血本無歸！" }
-        ]
-      },
-      {
-        id: "T07", country: "印度", region: "北方邦", name: "阿格拉泰姬瑪哈陵", cat: "human", x: 358, y: 286,
-        textbook: "蒙兀兒遺產與酸雨危機",
-        desc: "白色大理石圓頂在晨霧中發光，仔細一看牆面已出現淡黃漬痕，周邊還有無數搶拉合照的攝影師。",
-        insight: "泰姬瑪哈陵是伊斯蘭蒙兀兒藝術巔峰，近年因德里—亞穆納工業廢氣導致酸雨腐蝕，當局限制周邊燃油車通行。",
-        choices: [
-          { l: "預約清晨官方票券並搭電動接駁車", dm: -1200, dh: 2, dv: 4, dp: 2, dg: 2, r: "完美避開人潮，見證蒙兀兒對稱美學。" },
-          { l: "參加志工解說了解大理石黃化與空污", dm: -500, dh: 0, dv: 2, dp: 0, dg: 2, r: "把酸雨課本案例記在腦海。" },
-          { l: "接受無照攝影師跟拍且沒事先談好總價", dm: -4200, dh: -2, dv: -6, dp: 0, dg: 0, r: "拍完被索取天價洗照費，爭執耗盡心力。" }
-        ]
-      },
-      {
-        id: "T08", country: "印度", region: "德里", name: "帕哈甘吉換匯街", cat: "scam", x: 318, y: 262,
-        textbook: "非正式外匯與背包客經濟",
-        desc: "巷口招牌寫著遠超銀行牌價的匯率，男子邊跟你聊台灣邊快速數著一疊舊鈔，手法眼花撩亂。",
-        insight: "黑市換匯常見「抽走大鈔／混入作廢舊幣」手法，務必於銀行或授權換匯所當面逐張清點完成。",
-        choices: [
-          { l: "直接去官方授權 ATM 或銀行領取現金", dm: -250, dh: 0, dv: 8, dp: 0, dg: 1, r: "匯率公道且絕無假鈔風險。" },
-          { l: "要求先拿到新鈔並雙重清點後才交美金", dm: -300, dh: 0, dv: 6, dp: 0, dg: 0, r: "對方見你熟門熟路立刻不敢耍花招。" },
-          { l: "急著換錢相信對方數完的鈔票直接塞包", dm: -7500, dh: -4, dv: -12, dp: 0, dg: 0, r: "回旅館發現少了一半且混入廢止舊版鈔！" }
-        ]
-      },
-      {
-        id: "T09", country: "印度", region: "北方邦", name: "瓦拉納西恆河河壇", cat: "human", x: 455, y: 316,
-        textbook: "印度教生死空間與水污染",
-        desc: "晨曦中恆河水面漂浮著萬壽菊與油燈，旁邊卻是排污管線與火葬場濃煙，信徒仍在水中虔誠漱口。",
-        insight: "恆河在印度教具神聖洗罪意義，卻同時承受沿岸高密度人口生活與工業廢水排放，水媒疾病風險極高。",
-        choices: [
-          { l: "搭船遠觀晨祭與夜祭，不碰生水也不下水", dm: -900, dh: 0, dv: 4, dp: 0, dg: 2, r: "既體驗宗教震撼又守住腸胃安全。" },
-          { l: "訪問環保團體記錄恆河淨化計畫進度", dm: -400, dh: -2, dv: 2, dp: 0, dg: 2, r: "深刻理解信仰潔淨與環境污染的衝突。" },
-          { l: "入鄉隨俗直接捧恆河水啜飲祈福", dm: 0, dh: -22, dv: -6, dp: 0, dg: 0, deathTag: "accident", r: "嚴重細菌性腸胃炎高燒不退，差點脫水休克！" }
-        ]
-      },
-      {
-        id: "T10", country: "印度", region: "比哈爾", name: "菩提伽耶正覺塔", cat: "human", x: 524, y: 332,
-        textbook: "佛教起源與朝聖經濟",
-        desc: "菩提樹下來自斯里蘭卡、泰國與台灣的朝聖團齊聚誦經，寺外化緣孩童則緊緊拉著遊客衣袖。",
-        insight: "佛教雖發源於印度北部，但今日印度信仰比例不足 1%；菩提伽耶成為全球佛教朝聖與跨國寺院聚落。",
-        choices: [
-          { l: "靜坐聆聽各國僧團共修並捐獻官方寺院", dm: -500, dh: 6, dv: 2, dp: 0, dg: 2, r: "內心平靜，體力與精神小幅恢復。" },
-          { l: "記錄各國佛塔建築差異作為地理筆記", dm: -200, dh: 2, dv: 0, dp: 0, dg: 2, r: "完整對照南傳與藏傳空間設計。" },
-          { l: "隨意發放現金給街頭包圍的討錢孩童", dm: -2500, dh: -4, dv: -6, dp: 0, dg: 0, r: "瞬間被數十人團團圍住拉扯背包！" }
-        ]
-      },
-      {
-        id: "T11", country: "印度", region: "北方邦", name: "盧克瑙歷史宮殿", cat: "human", x: 405, y: 298,
-        textbook: "伊斯蘭文化遺產",
-        desc: "精巧的迷宮拱門與溫文儒雅的禮俗令旅人放慢腳步，當地長輩主動邀請進茶屋暢談印度歷史。",
-        insight: "盧克瑙是北印烏爾都語與伊斯蘭宮廷文化的代表城市，呈現與印度教聖城截然不同的城市韻味。",
-        choices: [
-          { l: "聘請館方認證導覽員探索迷宮宮殿", dm: -700, dh: 2, dv: 2, dp: 0, dg: 2, r: "驚嘆古代無柱大廳的力學奇蹟。" },
-          { l: "與長輩喝香料茶聊在地禮儀與飲食文化", dm: -250, dh: 4, dv: -4, dp: 0, dg: 2, r: "難忘的人情味與跨文化交流。" },
-          { l: "未確認衛生條件大啖路邊生冷乳酪甜品", dm: -300, dh: -12, dv: -4, dp: 0, dg: 0, r: "胃部翻江倒海，被迫多休息一天。" }
-        ]
-      },
-      {
-        id: "T12", country: "印度", region: "拉達克", name: "拉達克列城高地", cat: "danger", x: 356, y: 112,
-        textbook: "高海拔垂直氣候與高山症",
-        desc: "海拔 3,500 公尺的荒漠山谷晴空如洗，但你一落地就感到太陽穴抽痛、嘴唇發乾且喘氣急促。",
-        insight: "高山症預防核心是「慢上升、多補水、忌劇烈運動」；若出現咳血痰或步態不穩，唯一救命法是立即下降海拔！",
-        miniGame: { q: "同行者夜間嚴重嘔吐、胡言亂語且走路不穩（疑似高山腦水腫），唯一正確處理是？", good: "立即連夜下降海拔並尋求氧氣醫療", bad: "吃止痛藥在帳篷多睡一晚適應" },
-        choices: [
-          { l: "嚴格靜養適應 48 小時並大量補充溫水", dm: -1500, dh: 4, dv: 6, dp: 0, dg: 2, r: "身體成功適應稀薄空氣，迎來絕美星空。" },
-          { l: "租借醫用氧氣瓶並緩慢走訪寺院", dm: -2800, dh: 2, dv: 4, dp: 0, dg: 1, r: "安全第一，順利完成高海拔適應。" },
-          { l: "忽略頭痛立刻衝上 5,300 公尺山口拍照", dm: -1000, dh: -28, dv: -10, dp: 0, dg: 0, deathTag: "altitude", r: "爆發嚴重高山肺水腫昏迷，緊急後送！" }
-        ]
-      },
-      {
-        id: "T13", country: "印度", region: "拉達克", name: "班公錯高鹽湖", cat: "nature", x: 392, y: 118,
-        textbook: "內流鹽湖與敏感邊界",
-        desc: "橫跨中印實控線的湛藍鹽湖倒映雪山，寒風刺骨，檢查哨要求出示「內線許可證（ILP）」。",
-        insight: "班公錯屬青藏高原冰川內流湖，因無出海口蒸發旺盛成為鹽湖，並位於中印邊境高敏感區域。",
-        choices: [
-          { l: "預先辦妥內線許可證，於指定觀景區停留", dm: -1400, dh: -4, dv: 4, dp: 4, dg: 2, r: "完美拍下漸層湖色，平安通過哨口。" },
-          { l: "做好保暖僅於湖畔短暫停留後返程低地", dm: -600, dh: -2, dv: 2, dp: 0, dg: 1, r: "避免失溫與高山症惡化。" },
-          { l: "無許可證硬闖或操作空拍機飛向邊界", dm: -6500, dh: -8, dv: -6, dp: -28, dg: 0, deathTag: "border", r: "觸犯國安管制，遭軍方扣留調查並罰款！" }
-        ]
-      },
-      {
-        id: "T14", country: "印度", region: "拉賈斯坦", name: "焦特布爾藍城工坊", cat: "human", x: 256, y: 318,
-        textbook: "乾燥聚落與婦女經濟",
-        desc: "石灰藍牆反射酷熱日照，巷內有由當地婦女自治經營的紡織與天然染布合作社。",
-        insight: "拉賈斯坦建築漆成藍色有散熱與防蚊功能；支持公平貿易合作社能直接改善偏鄉婦女經濟獨立性。",
-        choices: [
-          { l: "參訪婦女協力社並購買手工染布紀念品", dm: -1200, dh: 2, dv: -2, dp: 0, dg: 2, r: "收穫溫暖的故事與獨特手作。" },
-          { l: "登梅蘭加爾堡記錄乾燥區水窖系統", dm: -700, dh: -2, dv: 2, dp: 0, dg: 2, r: "讚嘆古代沙漠聚落的集水智慧。" },
-          { l: "輕信巷口男子低價私賣藏紅花禮盒", dm: -3800, dh: 0, dv: -8, dp: 0, dg: 0, r: "打開竟全是染色的玉米鬚！" }
-        ]
-      },
-      {
-        id: "T15", country: "印度", region: "拉賈斯坦", name: "賈沙梅爾塔爾沙漠", cat: "danger", x: 204, y: 306,
-        textbook: "副熱帶高壓與極端熱浪",
-        desc: "黃砂城堡在烈日下灼燙，地表氣溫飆破 45°C，沙塵暴正從西北地平線席捲而來。",
-        insight: "塔爾沙漠受副熱帶高壓與山脈背風效應影響雨量稀少，熱季正午沙漠極易導致致命熱衰竭。",
-        choices: [
-          { l: "清晨與傍晚活動，正午留宿石造旅宿補水", dm: -1400, dh: 2, dv: 4, dp: 0, dg: 2, r: "避開致命日照，享受到浩瀚沙漠銀河。" },
-          { l: "選擇有通訊與領隊備援的正規沙漠營隊", dm: -2200, dh: -2, dv: 4, dp: 0, dg: 1, r: "沙塵來襲時及時躲入石屋。" },
-          { l: "為省住宿費在正午背大背包獨自走入沙丘", dm: 0, dh: -30, dv: -8, dp: 0, dg: 0, deathTag: "heat", r: "嚴重中暑熱衰竭昏迷在沙坡上！" }
-        ]
-      },
-      {
-        id: "T16", country: "印度", region: "拉賈斯坦", name: "烏代浦爾湖畔商區", cat: "scam", x: 274, y: 356,
-        textbook: "人工湖生態與觀光詐欺",
-        desc: "白色宮殿倒映在皮丘拉湖面，一位身穿體面西裝的「藝廊經理」邀你進屋喝免費茶欣賞細密畫。",
-        insight: "高單價觀光區常以「免費品茶、學生畫展義賣」進行心理壓力行銷，切勿輕易透露預算或刷大額外幣。",
-        choices: [
-          { l: "只在外廊欣賞並明確表示無購物預算", dm: -400, dh: 2, dv: 6, dp: 0, dg: 1, r: "優雅全身而退，自在欣賞湖光山色。" },
-          { l: "了解當地人工蓄水湖調節乾燥季的原理", dm: -200, dh: 2, dv: 0, dp: 0, dg: 2, r: "理解拉賈斯坦水資源管理巧思。" },
-          { l: "誤信可保值高價購入來路不明古董畫", dm: -9500, dh: 0, dv: -10, dp: 0, dg: 0, r: "實為工廠批量印刷品，荷包大失血。" }
-        ]
-      },
-      {
-        id: "T17", country: "印度", region: "北方邦", name: "亞穆納河污染段", cat: "nature", x: 350, y: 272,
-        textbook: "都市廢水與河川優養化",
-        desc: "灰白色的工業泡沫厚厚覆蓋河面，刺鼻氣味撲鼻，岸邊卻仍有居民洗滌衣物與澆灌蔬菜。",
-        insight: "清潔劑磷化物與未處理工業廢水導致亞穆納河嚴重優養化與泡沫化，是北印最嚴峻的環境課題。",
-        choices: [
-          { l: "戴上口罩記錄污染源並遠離水邊泡沫", dm: -300, dh: 0, dv: 4, dp: 0, dg: 2, r: "拍下極具衝擊力的環境地理紀實。" },
-          { l: "繞道至淨水處理廠了解生態復育計畫", dm: -450, dh: 0, dv: 2, dp: 0, dg: 2, r: "完整比較污染成因與改善困境。" },
-          { l: "不戴口罩停留河岸且購買生吃蔬果", dm: -200, dh: -14, dv: -4, dp: 0, dg: 0, r: "吸入刺鼻氣體並鬧肚子。" }
-        ]
-      },
-      {
-        id: "T18", country: "印度", region: "喜馬拉雅", name: "馬納利高山山道", cat: "danger", x: 342, y: 170,
-        textbook: "高山落石與交通風險",
-        desc: "狹窄無護欄的山路緊貼懸崖，剛下完雨土質鬆動，客運司機卻不斷在盲彎鳴笛超車。",
-        insight: "喜馬拉雅造山帶地質年輕破碎，雨季與融雪期崩塌落石頻發，山區夜車為印度主要外國旅客死傷原因之一。",
-        choices: [
-          { l: "堅持改搭日間正規大巴並避開雨後路段", dm: -1600, dh: -2, dv: 8, dp: 0, dg: 1, r: "雖然多等半天，但平安穿過險峻峽谷。" },
-          { l: "先查看氣象與道路通阻通報再決定出發", dm: -300, dh: 2, dv: 4, dp: 0, dg: 2, r: "完美掌握山地交通防災原則。" },
-          { l: "硬搭超載拼裝吉普車摸黑趕山路", dm: -500, dh: -24, dv: -10, dp: 0, dg: 0, deathTag: "accident", r: "車輛在泥濘彎道打滑擦撞岩壁，驚險重傷！" }
-        ]
-      },
-      {
-        id: "T19", country: "印度", region: "旁遮普", name: "旁遮普灌溉麥田", cat: "econ", x: 282, y: 204,
-        textbook: "綠色革命與環境反噬",
-        desc: "一望無際的小麥田靠著管井日夜抽水，農民無奈展示越來越深的抽水深度與泛白的鹽鹼土層。",
-        insight: "1960 年代綠色革命雖解除印度糧荒，但高耗水作物導致地下水位驟降、土壤鹽鹼化及秋季焚燒稻草霾害。",
-        choices: [
-          { l: "訪談老農記錄管井抽水成本與轉作困境", dm: -250, dh: 0, dv: 2, dp: 0, dg: 2, r: "寫下課本外的真實農業反思。" },
-          { l: "支持在地友善農市集購買有機雜糧", dm: -700, dh: 4, dv: 0, dp: 0, dg: 1, r: "健康補給也支持環境轉型。" },
-          { l: "在強烈焚燒稻草濃煙中無防護騎車穿越", dm: -200, dh: -14, dv: -4, dp: 0, dg: 0, r: "PM2.5 嗆得雙眼通紅、劇烈咳嗽！" }
-        ]
-      },
-      {
-        id: "T20", country: "印度", region: "東北山區", name: "乞拉朋吉迎風坡", cat: "nature", x: 690, y: 312,
-        textbook: "地形雨與全球最多雨區",
-        desc: "厚重雲霧如瀑布傾瀉，孟加拉灣暖濕氣流撞上卡西丘陵，這座山城年雨量突破一萬一千毫米。",
-        insight: "乞拉朋吉與毛辛拉姆位於西南季風迎風面，強烈地形抬升造就世界級年雨量，居民甚至編織活樹根橋跨溪。",
-        choices: [
-          { l: "穿妥雨衣與防滑鞋探訪百年活樹根橋", dm: -1100, dh: -4, dv: 4, dp: 0, dg: 3, r: "驚嘆生態適應智慧，地理印記暴增！" },
-          { l: "留在乾爽觀景屋記錄地形雨成因", dm: -400, dh: 2, dv: 2, dp: 0, dg: 2, r: "輕鬆掌握迎風雨坡機制。" },
-          { l: "暴雨中硬闖暴漲溪谷拍瀑布合照", dm: -300, dh: -22, dv: -8, dp: 0, dg: 0, deathTag: "flood", r: "山洪暴發瞬間沖走裝備，全身擦傷脫險！" }
-        ]
-      },
-      {
-        id: "T21", country: "印度", region: "喜馬拉雅", name: "西姆拉殖民山城", cat: "human", x: 332, y: 196,
-        textbook: "英屬避暑山城與垂直聚落",
-        desc: "窄軌高山鐵道穿梭松林與歐式紅屋頂之間，夏季避暑人潮擠滿步道，階梯起伏讓長輩與行李吃盡苦頭。",
-        insight: "英屬印度時期為避開平原酷熱而興建西姆拉等山城（Hill Stations），形成獨具特色的山地垂直景觀。",
-        choices: [
-          { l: "預訂慢速觀光小火車並減輕隨身行李", dm: -1300, dh: 4, dv: 2, dp: 0, dg: 2, r: "涼爽山風舒緩疲憊，體力回升。" },
-          { l: "觀察山坡聚落的階梯式排水與防滑設施", dm: -300, dh: 0, dv: 2, dp: 0, dg: 1, r: "紮實記錄山城空間調適。" },
-          { l: "貪快搬運大件行李狂爬陡坡階梯", dm: -100, dh: -14, dv: -4, dp: 0, dg: 0, r: "體力透支又扭傷腳踝。" }
-        ]
-      },
-      {
-        id: "T22", country: "印度", region: "西岸", name: "孟買維多利亞車站", cat: "econ", x: 270, y: 468,
-        textbook: "金融中心與殖民港口",
-        desc: "哥德式巨型車站每分鐘吞吐萬名通勤族，旁邊的摩天大樓與海濱大道展現印度最大商業都心氣勢。",
-        insight: "孟買依托天然良港與英國棉花貿易崛起，今日同時是金融首都、寶萊塢基地與 Dabbawala 物流奇蹟現場。",
-        choices: [
-          { l: "參訪 Dabbawala 便當配送網絡分揀點", dm: -600, dh: -2, dv: 2, dp: 0, dg: 2, r: "親眼見證零失誤的人工編碼奇蹟！" },
-          { l: "改搭冷氣快捷地鐵與認證黃黑計程車", dm: -900, dh: 2, dv: 6, dp: 0, dg: 1, r: "有效隔絕人潮混亂與扒竊。" },
-          { l: "夜間背著貴重相機獨自徘徊偏僻碼頭", dm: -5800, dh: -10, dv: -12, dp: 0, dg: 0, r: "遇機車飛車搶劫扯傷手臂！" }
-        ]
-      },
-      {
-        id: "T23", country: "印度", region: "西岸", name: "孟買達拉維社區", cat: "human", x: 278, y: 478,
-        textbook: "城鄉移民與非正式經濟",
-        desc: "狹小巷道內其實隱藏著驚人的皮件、回收與陶器作坊，居民每天都在創造可觀的地下產值。",
-        insight: "達拉維不僅是貧民窟，更展現南亞高密度移民社區的韌性與資源回收產業鏈；尊重隱私是參訪底線。",
-        choices: [
-          { l: "參加在地社區組織合法的尊重型導覽", dm: -1100, dh: 0, dv: 4, dp: 0, dg: 2, r: "打破刻板印象，聽見職人真實故事。" },
-          { l: "購買當地手工皮件支持微型工坊", dm: -850, dh: 0, dv: 0, dp: 0, dg: 1, r: "直接回饋在地社區經濟。" },
-          { l: "未獲允許衝進民宅狂拍臉部特寫", dm: -1200, dh: -8, dv: -8, dp: -4, dg: 0, r: "引發居民強烈反感與驅離！" }
-        ]
-      },
-      {
-        id: "T24", country: "印度", region: "西岸", name: "孟買通勤掛門火車", cat: "danger", x: 266, y: 488,
-        textbook: "都市運輸超載危機",
-        desc: "尖峰時段車門敞開、大批通勤族吊掛車外疾馳，旁邊青年舉起手機喊著「快來拍一張酷照片！」",
-        insight: "孟買郊區鐵路日載逾七百萬人，吊掛車門與越軌橫跨每年造成大量死亡事故，切勿為了打卡效仿。",
-        choices: [
-          { l: "寧願等下一班女性／頭等冷氣車廂", dm: -450, dh: 2, dv: 8, dp: 0, dg: 1, r: "安全抵達，避開致命擁擠。" },
-          { l: "錯開尖峰時段改搭 Uber 或巴士", dm: -800, dh: 2, dv: 4, dp: 0, dg: 0, r: "平穩又舒適的移動選擇。" },
-          { l: "學網紅探出高速車門外單手自拍", dm: -500, dh: -26, dv: -12, dp: 0, dg: 0, deathTag: "accident", r: "險些撞上月台鐵柱重摔下車！" }
-        ]
-      },
-      {
-        id: "T25", country: "印度", region: "西岸", name: "果阿邦棕櫚海灘", cat: "scam", x: 298, y: 536,
-        textbook: "葡萄牙殖民遺緒與海岸危機",
-        desc: "潔白教堂與狂歡海灘充滿異國情調，夜裡卻傳來陌生人兜售低價烈酒，白天海邊插著紅旗警告離岸流。",
-        insight: "果阿具葡萄牙殖民歷史色彩，也是歐美度假勝地，但假酒中毒、派對毒品與夏季強勁離岸流風險極高。",
-        miniGame: { q: "游泳時突遇離岸流把你快速往外海拉，唯一正確自救姿勢是？", good: "保持冷靜，平行海岸線橫向游出窄流區", bad: "拼命直線逆著水流往沙灘游回去" },
-        choices: [
-          { l: "白天只在救生員旗幟區內活動、不碰陌生酒", dm: -900, dh: 4, dv: 8, dp: 0, dg: 1, r: "悠閒享受葡式建築與安全日落。" },
-          { l: "造訪舊果阿世界遺產教堂區記錄歷史", dm: -500, dh: 2, dv: 2, dp: 0, dg: 2, r: "感受不同於英屬印度的殖民紋理。" },
-          { l: "夜間喝下路邊廉價不明烈酒又下海夜泳", dm: -3500, dh: -28, dv: -14, dp: -4, dg: 0, deathTag: "accident", r: "酒精加上離岸流差點奪命！" }
-        ]
-      },
-      {
-        id: "T26", country: "印度", region: "德干高原", name: "德干高原黑土棉區", cat: "econ", x: 358, y: 452,
-        textbook: "玄武岩高原與棉花經濟",
-        desc: "深暗的玄武岩風化黑土適合栽種棉花，但缺少灌溉設施的小農正憂心今年西南季風遲遲未來。",
-        insight: "德干高原位於西高止山背風側屬雨影乾燥區，火山熔岩黑土具極佳保水性，成為印度重要棉花產區。",
-        choices: [
-          { l: "訪談農業合作社了解季風波動與棉價風險", dm: -300, dh: 0, dv: 2, dp: 0, dg: 2, r: "透徹理解氣候風險如何牽動農民生計。" },
-          { l: "記錄黑土層剖面與雨影區乾燥景觀", dm: -200, dh: -2, dv: 2, dp: 0, dg: 2, r: "完美印證高原形成與地形雨差異。" },
-          { l: "未補充水分正午穿越空曠棉田拍照", dm: 0, dh: -14, dv: -4, dp: 0, dg: 0, deathTag: "heat", r: "烈日曝曬造成嚴重脫水頭暈。" }
-        ]
-      },
-      {
-        id: "T27", country: "印度", region: "西高止山", name: "西高止山盤山路", cat: "danger", x: 312, y: 506,
-        textbook: "迎風坡豪雨與生物多樣性",
-        desc: "厚實雨幕籠罩翠綠山崖，土石泥流隨時可能滑落道路，霧氣讓能見度降到不足十公尺。",
-        insight: "西高止山攔截阿拉伯海濕氣造成龐大地形雨，同時為全球生物多樣性熱點，雨季須嚴防土石流。",
-        choices: [
-          { l: "雨勢過大時果斷在山腰鎮留宿待晴", dm: -1100, dh: 4, dv: 6, dp: 0, dg: 1, r: "隔天雨停順利通過，安全第一！" },
-          { l: "穿著高防滑裝備觀察迎風面雲霧林生態", dm: -600, dh: -2, dv: 2, dp: 0, dg: 2, r: "收穫罕見的季風雲霧林觀察紀錄。" },
-          { l: "無視警告牌強行騎租來機車衝過積水土流", dm: -1800, dh: -22, dv: -8, dp: 0, dg: 0, deathTag: "flood", r: "連人帶車遭泥水滑坡推倒受傷！" }
-        ]
-      },
-      {
-        id: "T28", country: "印度", region: "沿海", name: "芒格洛爾商港", cat: "econ", x: 318, y: 562,
-        textbook: "印度洋海運與香料出口",
-        desc: "貨輪與傳統漁船並列港灣，空氣中混雜魚乾、咖啡豆與肉桂香氣，這裡是西岸重要海上門戶。",
-        insight: "阿拉伯海沿岸良港自古串聯印度洋季風貿易網，現今兼負漁業、香料與能源進出口機能。",
-        choices: [
-          { l: "確認正規客輪班次與天候浪高預報", dm: -700, dh: 0, dv: 6, dp: 2, dg: 1, r: "清楚掌握海上交通與轉乘規定。" },
-          { l: "在乾淨咖啡館紀錄印度南岸海運史", dm: -450, dh: 4, dv: 0, dp: 0, dg: 2, r: "休息充電並收穫滿滿地理收穫。" },
-          { l: "無救生衣搭乘超載私人漁船出海看海豚", dm: -1500, dh: -18, dv: -8, dp: 0, dg: 0, deathTag: "accident", r: "突遇湧浪險些翻船，驚魂未定！" }
-        ]
-      },
-      {
-        id: "T29", country: "印度", region: "德干高原", name: "亨比巨石遺址", cat: "nature", x: 356, y: 534,
-        textbook: "花崗岩圓石地形與古帝國",
-        desc: "無數巨大圓滾滾的花崗岩塊堆疊如異星世界，古廟石柱藏身香蕉園與河谷之間，烈日直射岩面。",
-        insight: "亨比呈現經典的球狀風化花崗岩地形，曾是南印強大維查耶那伽羅帝國首都遺址。",
-        choices: [
-          { l: "戴帽備水清晨健行考察球狀風化岩層", dm: -600, dh: -2, dv: 2, dp: 0, dg: 2, r: "驚人地景與世界遺產完美結合。" },
-          { l: "租用當地認證單車緩慢穿梭香蕉園", dm: -500, dh: 2, dv: 2, dp: 0, dg: 1, r: "輕鬆愜意的探索步調。" },
-          { l: "正午赤腳爬上燙手巨石自拍失足", dm: -800, dh: -16, dv: -6, dp: 0, dg: 0, r: "燙傷又擦傷，緊急找診所包紮。" }
-        ]
-      },
-      {
-        id: "T30", country: "印度", region: "三角洲", name: "加爾各答豪拉大橋", cat: "human", x: 582, y: 386,
-        textbook: "英屬舊都與東印門戶",
-        desc: "百年鋼鐵大橋下花市與茶館熱鬧非凡，黃色復古老爺計程車與知識分子辯論構成迷人畫面。",
-        insight: "加爾各答曾是英屬印度首都，保留豐富人文書店與茶館文化，同時位於恆河三角洲西側樞紐。",
-        choices: [
-          { l: "走進百年咖啡館與在地學者聊聊孟加拉文學", dm: -450, dh: 4, dv: 0, dp: 0, dg: 2, r: "收穫厚實的人文感動與茶館智慧。" },
-          { l: "參觀特蕾莎修女之家並遵守安靜規範", dm: -400, dh: 2, dv: 2, dp: 0, dg: 2, r: "學會尊重公益機構而非獵奇拍照。" },
-          { l: "搭未談價老爺車被繞遠路坐地起價", dm: -2800, dh: -2, dv: -8, dp: 0, dg: 0, r: "下車時被迫多付數倍車資。" }
-        ]
-      },
-      {
-        id: "T31", country: "印度", region: "沿海", name: "清奈科羅曼德海岸", cat: "econ", x: 424, y: 572,
-        textbook: "冬雨夏乾與汽車外銷港",
-        desc: "南印東岸與西岸不同，東北季風帶來秋末強降雨；港口滿載外銷汽車與軟體科技人才。",
-        insight: "清奈受東北季風迎風效應影響，最大雨期反而落在 10–12 月，與印度西岸截然相反。",
-        choices: [
-          { l: "記錄清奈與孟買降雨季節顛倒的原因", dm: -300, dh: 2, dv: 2, dp: 0, dg: 2, r: "完美破解大考最愛考的氣候陷阱！" },
-          { l: "規劃港口轉乘斯里蘭卡或安達曼航班", dm: -600, dh: 0, dv: 4, dp: 2, dg: 1, r: "順利銜接跨國交通樞紐。" },
-          { l: "颱風外圍大浪仍堅持走到防波堤前端", dm: -100, dh: -18, dv: -8, dp: 0, dg: 0, deathTag: "flood", r: "突如其來的瘋狗浪差點將你捲入海！" }
-        ]
-      },
-      {
-        id: "T32", country: "印度", region: "德干高原", name: "邦加羅爾科技園區", cat: "econ", x: 372, y: 575,
-        textbook: "BPO 外包與印度矽谷",
-        desc: "海拔 900 公尺氣候宜人，滿街國際科技總部招牌與 24 小時英語客服大樓，塞車卻異常嚴重。",
-        insight: "邦加羅爾依托英語人才、理工大學與時差優勢成為「世界辦公室」，是印度 IT 與 BPO 外包核心。",
-        choices: [
-          { l: "參訪創新園區認識全球軟體產業鏈分工", dm: -700, dh: 2, dv: 2, dp: 0, dg: 2, r: "清楚理解台灣硬體與印度軟體的互補。" },
-          { l: "在涼爽高原花園咖啡店整理旅遊帳目", dm: -500, dh: 6, dv: 4, dp: 0, dg: 1, r: "完美恢復體力並盤點防詐警覺。" },
-          { l: "誤接偽造高薪遠端科技兼職刷單邀約", dm: -6200, dh: -2, dv: -10, dp: 0, dg: 0, r: "保證金一轉出對方立刻封鎖失聯！" }
-        ]
-      },
-      {
-        id: "T33", country: "印度", region: "德干高原", name: "海德拉巴珍珠舊城", cat: "human", x: 392, y: 496,
-        textbook: "宗教並存與數位新城",
-        desc: "四塔拱門周邊飄散著濃郁燉飯香料味，西側卻是閃亮的科技園區，舊城與未來並存一市。",
-        insight: "海德拉巴同時具備伊斯蘭建築傳統與印度第二大科技中心地位，呈現南亞發展的多層次樣貌。",
-        choices: [
-          { l: "在口碑老店品嚐香料燉飯與觀察舊城分工", dm: -650, dh: 4, dv: 0, dp: 0, dg: 2, r: "味蕾驚艷且肚皮安然無恙。" },
-          { l: "記錄科技新城與老城生活步調差異", dm: -250, dh: 0, dv: 2, dp: 0, dg: 2, r: "加深對南印都市轉型的理解。" },
-          { l: "貪便宜於暗巷購買號稱天然海水珍珠", dm: -4500, dh: 0, dv: -8, dp: 0, dg: 0, r: "遇熱竟然融化出塑膠異味！" }
-        ]
-      },
-      {
-        id: "T34", country: "印度", region: "西岸", name: "柯枝香料貿易港", cat: "human", x: 344, y: 634,
-        textbook: "高識字率與跨海漁網",
-        desc: "中國漁網在夕陽下起落，喀拉拉邦整潔的街道、高女性識字率與親切婦女合作社令人耳目一新。",
-        insight: "喀拉拉邦為印度教育與性別平權標竿之一，並保留猶太會堂、古老教堂與香料港的百年交會歷史。",
-        choices: [
-          { l: "造訪婦女經營的回水船屋與香料工坊", dm: -1100, dh: 6, dv: -2, dp: 0, dg: 2, r: "深刻感受到平權社會的溫暖與活力。" },
-          { l: "了解中國漁網力學與海港潮汐作業", dm: -400, dh: 2, dv: 2, dp: 0, dg: 2, r: "地理實察收穫滿滿。" },
-          { l: "誤上無照高價私船且遭臨時加收燃料費", dm: -3200, dh: -2, dv: -6, dp: 0, dg: 0, r: "僵持在潟湖中央被迫妥協付款。" }
-        ]
-      },
-      {
-        id: "T35", country: "印度", region: "沿海", name: "馬杜賴米納克希神廟", cat: "human", x: 392, y: 626,
-        textbook: "德拉威建築與服裝規範",
-        desc: "高聳五彩塔門布滿上萬尊神祇雕刻，入口處嚴格檢查衣著是否遮肩過膝並強制寄放手機相機。",
-        insight: "南印德拉威式神廟塔門（Gopuram）色彩絢麗，參訪宗教聖地必須嚴格尊重穿著與攝影禮儀。",
-        choices: [
-          { l: "依規穿著長袖長褲並將電子產品寄放官方櫃檯", dm: -350, dh: 2, dv: 4, dp: 2, dg: 2, r: "順利感受莊嚴震撼的印度教儀式。" },
-          { l: "於廟外廣場素描色彩鮮豔的塔門結構", dm: -150, dh: 2, dv: 0, dp: 0, dg: 2, r: "寫生留下最獨特的旅遊記憶。" },
-          { l: "偷藏手機進殿堂拍照與守衛爆發口角", dm: -1800, dh: -4, dv: -8, dp: -10, dg: 0, r: "遭當場請出並通報警方登記罰鍰！" }
-        ]
-      },
-      // ---- 尼泊爾 (T36–T45，共 10 景) ----
-      {
-        id: "T36", country: "尼泊爾", region: "加德滿都", name: "加德滿都塔美爾區", cat: "econ", x: 515, y: 222,
-        textbook: "山地內陸國與觀光門戶",
-        desc: "五彩經幡掛滿街頭，滿街戶外登山裝備店真假難辨，青年背包客正忙著搶購廉價山區嚮導配套。",
-        insight: "尼泊爾仰賴觀光與僑民匯款支撐經濟，塔美爾裝備多為仿品，高海拔保暖羽絨與靴具務必確認機能。",
-        choices: [
-          { l: "挑選有執照的認證登山社並核對撤離險", dm: -1800, dh: 2, dv: 8, dp: 4, dg: 1, r: "專業又安心，完美開啟喜馬拉雅之旅。" },
-          { l: "於本地銀行辦妥落地簽續費與紙本許可", dm: -900, dh: 0, dv: 4, dp: 6, dg: 1, r: "文件齊全零障礙。" },
-          { l: "圖超便宜跟黑牌仲介買無保險登高套裝", dm: -4500, dh: -8, dv: -12, dp: -6, dg: 0, r: "出發前才發現證件偽造且聯繫不上人！" }
-        ]
-      },
-      {
-        id: "T37", country: "尼泊爾", region: "南部平原", name: "奇旺國家公園", cat: "nature", x: 492, y: 244,
-        textbook: "沖積平原與生態保育",
-        desc: "離開高山進入濕熱平原叢林，獨角犀牛與孟加拉虎棲息在草叢間，黃昏蚊群大舉出動。",
-        insight: "尼泊爾南部德賴平原具熱帶莽原與濕地生態，為珍貴動物保育區，防蚊與保持野生距離缺一不可。",
-        choices: [
-          { l: "跟隨認證生態嚮導並噴妥長效防蚊液", dm: -1600, dh: 2, dv: 4, dp: 0, dg: 2, r: "幸運遠觀野生獨角犀牛，驚呼連連！" },
-          { l: "參與反盜獵保育簡報了解社區分潤機制", dm: -500, dh: 0, dv: 2, dp: 0, dg: 2, r: "理解保育與住民生計如何雙贏。" },
-          { l: "無視警示夜間單獨走近草叢拍野生動物", dm: -200, dh: -20, dv: -10, dp: 0, dg: 0, deathTag: "accident", r: "遭到驚嚇野獸追逐且被大量蚊蟲叮咬發燒！" }
-        ]
-      },
-      {
-        id: "T38", country: "尼泊爾", region: "加德滿都", name: "帕坦杜巴廣場", cat: "human", x: 526, y: 232,
-        textbook: "強震重建與文化遺產",
-        desc: "紅磚神廟與木雕窗櫺細膩如畫，部分木樑仍可見 2015 年大地震後正在進行的古蹟修復鷹架。",
-        insight: "位於歐亞與印度板塊碰撞帶，尼泊爾地震災害頻繁，社區以傳統工藝與國際協助共同修復古蹟。",
-        choices: [
-          { l: "購買官方門票支持古蹟抗震修復基金", dm: -650, dh: 2, dv: 2, dp: 0, dg: 2, r: "同時記熟當地地震避難廣場位置。" },
-          { l: "拜訪銅雕職人記錄尼瓦爾族建築特色", dm: -450, dh: 2, dv: 0, dp: 0, dg: 2, r: "收穫豐富的人文歷史筆記。" },
-          { l: "翻越修復圍籬進入危樓內部搶拍古雕", dm: -1200, dh: -12, dv: -8, dp: -6, dg: 0, r: "落灰砸中肩膀並被管理員罰款驅離。" }
-        ]
-      },
-      {
-        id: "T39", country: "尼泊爾", region: "波卡拉", name: "波卡拉費瓦湖", cat: "danger", x: 486, y: 220,
-        textbook: "山地戶外活動與保險理賠",
-        desc: "雪山倒映在寧靜湖面，天空飛滿五彩滑翔傘，攤商推銷不到市價一半的「無限制飛行體驗」。",
-        insight: "高空極限運動須核實營運商執照、裝備年檢及「特定運動條款」，多數基本旅平險不理賠滑翔傘。",
-        choices: [
-          { l: "選擇安全紀錄佳的認證中心並確認險種", dm: -3200, dh: 4, dv: 6, dp: 2, dg: 2, r: "安全翱翔在安納普爾納雪峰前！" },
-          { l: "在湖畔劃小船仰望魚尾峰與記錄天氣", dm: -600, dh: 6, dv: 2, dp: 0, dg: 1, r: "愜意又零風險的湖畔時光。" },
-          { l: "貪便宜搭黑牌滑翔傘遭遇亂流硬著陸", dm: -9500, dh: -24, dv: -12, dp: 0, dg: 0, deathTag: "accident", r: "骨折送醫卻發現無合格保險可理賠！" }
-        ]
-      },
-      {
-        id: "T40", country: "尼泊爾", region: "波卡拉", name: "安納普爾納山區", cat: "danger", x: 498, y: 204,
-        textbook: "高山病與直升機後送詐騙",
-        desc: "海拔突破 4,000 公尺後氣溫驟降，雪景壯麗卻令人頭痛欲裂，嚮導卻曖昧提醒「現在呼叫直升機最省事」。",
-        insight: "尼泊爾山區近年傳出不肖社與診所誘導輕症旅客呼叫高價直升機詐保，務必理性評估症狀與是否可自行下降。",
-        choices: [
-          { l: "若僅輕微不適立刻在領隊陪伴下緩慢下撤", dm: -1200, dh: -2, dv: 8, dp: 0, dg: 2, r: "下降 600 公尺後頭痛奇蹟般消退！" },
-          { l: "確認血氧數值並致電保險緊急中心報備", dm: -3500, dh: 2, dv: 8, dp: 2, dg: 2, r: "保留完整證據避免事後天價帳單爭議。" },
-          { l: "盲目相信推銷簽署空白直升機救援授權書", dm: -18000, dh: -12, dv: -14, dp: 0, dg: 0, r: "收到嚇人的天價後送帳單且保險拒賠！" }
-        ]
-      },
-      {
-        id: "T41", country: "尼泊爾", region: "喜馬拉雅", name: "盧卡拉高危機場", cat: "danger", x: 542, y: 214,
-        textbook: "高山短跑道與氣流驟變",
-        desc: "跑道一端是萬丈懸崖、另一端是岩壁，午後大霧瞬間籠罩山谷，航班全數停擺，黃牛兜售昂貴包機座位。",
-        insight: "盧卡拉常因地形雲霧連續停飛數日，規劃珠峰線務必預留 2–3 天緩衝時間，切勿卡死國際段班機。",
-        choices: [
-          { l: "預留緩衝日耐心等待天候好轉再安全起飛", dm: -1400, dh: 2, dv: 6, dp: 0, dg: 1, r: "穩穩搭上隔日首班正規飛機。" },
-          { l: "視情況改採分段健行下撤避免無限枯等", dm: -1000, dh: -4, dv: 4, dp: 0, dg: 2, r: "彈性應變也展現紮實山岳經驗。" },
-          { l: "恐慌之下向黃牛高價購買無保障拼機位", dm: -12000, dh: -6, dv: -10, dp: -4, dg: 0, r: "遭遇取消退費無門，行程大亂！" }
-        ]
-      },
-      {
-        id: "T42", country: "尼泊爾", region: "喜馬拉雅", name: "珠峰基地營山徑", cat: "nature", x: 558, y: 202,
-        textbook: "冰川退縮與高寒帶生態",
-        desc: "海拔突破 5,000 公尺的碎石冰磧地形令每一步都無比沉重，遠方冰河明顯退縮露出灰黑岩床。",
-        insight: "喜馬拉雅被稱為「第三極」，暖化正加速冰川融化與冰湖潰決風險，牽動全南亞數億人的河川水源。",
-        choices: [
-          { l: "穿妥保暖層緩步前行並記錄冰川退縮線", dm: -1600, dh: -6, dv: 4, dp: 0, dg: 3, r: "站上夢想高度並見證氣候變遷鐵證！" },
-          { l: "量力而為於雪山觀景台折返保全體力", dm: -800, dh: 4, dv: 4, dp: 0, dg: 1, r: "平安是最高級的山岳智慧。" },
-          { l: "強行夜襲暴雪路段且沒帶備用保暖衣", dm: -1000, dh: -28, dv: -10, dp: 0, dg: 0, deathTag: "altitude", r: "嚴重失溫加缺氧，性命垂危！" }
-        ]
-      },
-      {
-        id: "T43", country: "尼泊爾", region: "南部平原", name: "藍毘尼佛陀誕生地", cat: "human", x: 470, y: 238,
-        textbook: "宗教朝聖與國際合作",
-        desc: "寬廣園區匯聚各國援建的風格寺院，平坦步道的陰影下卻偶有酷熱與蚊蟲考驗。",
-        insight: "藍毘尼與菩提伽耶共同構成跨國佛教朝聖圈，印證宗教文化不受現代國界限制。",
-        choices: [
-          { l: "租借電動高爾夫車防曬巡禮各國寺院", dm: -700, dh: 4, dv: 2, dp: 0, dg: 2, r: "輕鬆收穫滿滿文化視野。" },
-          { l: "安靜觀賞和平火炬並記錄園區規劃", dm: -200, dh: 4, dv: 2, dp: 0, dg: 1, r: "身心徹底放鬆。" },
-          { l: "正午徒步走完數公里無遮蔭大道", dm: 0, dh: -12, dv: -2, dp: 0, dg: 0, deathTag: "heat", r: "頭暈眼花差點中暑。" }
-        ]
-      },
-      {
-        id: "T44", country: "尼泊爾", region: "加德滿都", name: "巴克塔普爾陶藝村", cat: "human", x: 536, y: 226,
-        textbook: "傳統手工藝與婦女協力",
-        desc: "廣場鋪滿正在日曬的紅土陶罐，當地婦女熱情招呼你體驗手拉坯與了解地震後自立工坊。",
-        insight: "透過社區觀光與手工藝直接支持在地婦女合作社，可創造比大型渡假村更穩定的災害復原力。",
-        choices: [
-          { l: "體驗手作陶器並直接向婦女工坊購買", dm: -900, dh: 4, dv: -2, dp: 0, dg: 2, r: "暖心交流，印記滿滿。" },
-          { l: "記録傳統木雕與廣場集體曝曬空間", dm: -300, dh: 2, dv: 0, dp: 0, dg: 2, r: "絕佳的文化景觀紀錄。" },
-          { l: "誤撞翻整排晾曬陶坯卻拒絕對不起賠錢", dm: -2500, dh: -2, dv: -6, dp: -4, dg: 0, r: "引起全廣場注目且尷尬賠償！" }
-        ]
-      },
-      {
-        id: "T45", country: "尼泊爾", region: "加德滿都", name: "納加闊特觀景稜線", cat: "nature", x: 540, y: 240,
-        textbook: "喜馬拉雅日出與能見度",
-        desc: "涼季清晨整排雪白喜馬拉雅峰牆一覽無遺，但若是雨季或焚燒季節則常只見白茫茫雲霧。",
-        insight: "東北季風乾涼季空氣穩定乾燥，是遠眺喜馬拉雅連峰最佳時節。",
-        choices: [
-          { l: "選在乾爽清晨登高拍下壯麗雪峰全景", dm: -700, dh: 6, dv: 2, dp: 0, dg: 2, r: "震撼日出讓你所有疲勞一掃而空！" },
-          { l: "在山腰茶莊喝熱奶茶靜待雲開", dm: -400, dh: 6, dv: 0, dp: 0, dg: 1, r: "超棒的體力修復站。" },
-          { l: "大霧瀰漫仍摸黑走到無護欄邊坡找角度", dm: 0, dh: -16, dv: -6, dp: 0, dg: 0, r: "腳滑滾落斜坡摔得灰頭土臉！" }
-        ]
-      },
-      // ---- 巴基斯坦 (T46–T54，共 9 景) ----
-      {
-        id: "T46", country: "巴基斯坦", region: "北部山區", name: "伊斯蘭馬巴德", cat: "econ", x: 246, y: 142,
-        textbook: "規劃首都與伊斯蘭建築",
-        desc: "寬敞整齊的林蔭大道背靠山脈，白色帳篷造型費薩爾清真寺極具現代感，安檢站點密集。",
-        insight: "伊斯蘭馬巴德為 1960 年代新建規劃首都，與舊都卡拉奇形成空間對比；簽證審查較他國嚴格。",
-        choices: [
-          { l: "隨身攜帶護照與簽證影本配合正規查驗", dm: -700, dh: 2, dv: 6, dp: 6, dg: 2, r: "合規通行並驚嘆費薩爾清真寺美學。" },
-          { l: "整理備援聯絡清單與住宿登記紀錄", dm: -300, dh: 2, dv: 4, dp: 4, dg: 1, r: "高度準備贏得安檢人員友善對待。" },
-          { l: "拒絕對警方出示護照或亂拍政府檢查哨", dm: -2500, dh: -4, dv: -8, dp: -22, dg: 0, r: "遭帶回警局盤查數小時並記警告！" }
-        ]
-      },
-      {
-        id: "T47", country: "巴基斯坦", region: "旁遮普", name: "拉合爾巴德夏希寺", cat: "human", x: 236, y: 196,
-        textbook: "紅砂岩清真寺與茶館文化",
-        desc: "宏偉紅砂岩拱門容納十萬人禮拜，老城茶館長老熱情招呼你入座並分享巴基斯坦熱情款待精神。",
-        insight: "拉合爾保存豐富蒙兀兒建築群；進入清真寺須脫鞋、遵守遮蔽肩腿與女性頭巾禮儀。",
-        choices: [
-          { l: "依規披戴頭巾長袍安靜參觀莊嚴庭院", dm: -400, dh: 2, dv: 2, dp: 2, dg: 2, r: "贏得在地信徒真誠微笑與讚許。" },
-          { l: "受邀在正規茶館交流並注意飲食衛生", dm: -250, dh: 4, dv: -4, dp: 0, dg: 2, r: "深刻體驗巴基斯坦人的好客文化。" },
-          { l: "短褲無遮蔽闖入禮拜區高聲聊天", dm: -600, dh: -2, dv: -8, dp: -10, dg: 0, r: "被管理員嚴肅請出且破壞旅人形象。" }
-        ]
-      },
-      {
-        id: "T48", country: "巴基斯坦", region: "北部山區", name: "白沙瓦邊貿古市集", cat: "scam", x: 192, y: 152,
-        textbook: "開伯爾隘口與邊境貿易",
-        desc: "歷史悠久的隘口市集充斥地毯、香料與古董商人，同時氛圍較保守且安全警戒級別偏高。",
-        insight: "開伯爾隘口自古為中亞進入南亞的關鍵陸路通道，今日鄰近阿富汗邊界須隨時留意官方旅遊警示。",
-        choices: [
-          { l: "僅由官方核准在地嚮導陪同白天快閃", dm: -1200, dh: -2, dv: 8, dp: 4, dg: 2, r: "安全見證千年古貿易通道風采。" },
-          { l: "觀察各族群服飾與市集貨物來源地理", dm: -300, dh: 0, dv: 4, dp: 0, dg: 1, r: "充實的人文地理紀錄。" },
-          { l: "私下與無牌商人交易高價古錢幣文物", dm: -6800, dh: -6, dv: -12, dp: -18, dg: 0, r: "不僅買到假貨還差點觸犯文物走私法！" }
-        ]
-      },
-      {
-        id: "T49", country: "巴基斯坦", region: "信德省", name: "摩亨佐達羅遺址", cat: "human", x: 174, y: 318,
-        textbook: "印度河古文明與都市排水",
-        desc: "四千年前整齊的棋盤式磚砌街廓與下水道系統令你震撼，但周邊烈日乾燥毫無遮蔽。",
-        insight: "印度河文明是南亞最早都市化農業文明之一，以完善的公共浴場與地下排水聞名於世。",
-        choices: [
-          { l: "備妥大量飲水清晨記錄古文明排水設計", dm: -700, dh: 0, dv: 2, dp: 0, dg: 2, r: "古人的衛生智慧遠超預期！" },
-          { l: "於博物館吹冷氣研讀印章與貿易網絡", dm: -400, dh: 4, dv: 2, dp: 0, dg: 2, r: "避開正午酷熱並大幅增進知識。" },
-          { l: "未帶水壺正午獨自繞行整個沙漠遺址", dm: 0, dh: -18, dv: -6, dp: 0, dg: 0, deathTag: "heat", r: "酷熱暈眩倒在磚牆旁！" }
-        ]
-      },
-      {
-        id: "T50", country: "巴基斯坦", region: "信德省", name: "蘇庫爾印度河平原", cat: "nature", x: 196, y: 298,
-        textbook: "印度河水協定與洪災風險",
-        desc: "龐大攔河水閘調配著乾旱平原的命脈，季風異常時卻也常常讓低窪農田化為澤國。",
-        insight: "巴基斯坦農業高度仰賴印度河灌溉，與上游印度的《印度河水協定》直接關係國家糧食與電力命脈。",
-        choices: [
-          { l: "觀察巨大水閘並整理印巴跨境水源議題", dm: -300, dh: 0, dv: 4, dp: 0, dg: 2, r: "透徹掌握南亞地緣水政治關鍵。" },
-          { l: "加強防蚊並只喝密封礦泉水補充水分", dm: -500, dh: 4, dv: 4, dp: 0, dg: 1, r: "徹底遠離水媒疾病與登革熱。" },
-          { l: "在滯洪積水區赤腳戲水且未擦防蚊液", dm: -100, dh: -18, dv: -6, dp: 0, dg: 0, r: "感染嚴重發燒腹瀉，體力驟減！" }
-        ]
-      },
-      {
-        id: "T51", country: "巴基斯坦", region: "北部山區", name: "克什米爾控制線", cat: "danger", x: 294, y: 120,
-        textbook: "印巴衝突與主權爭議區",
-        desc: "高聳山谷隔開實控線兩側，哨塔林立、通訊訊號時斷時續，空氣中瀰漫高度軍事戒備感。",
-        insight: "喀什米爾橫跨印度、巴基斯坦與中國爭議地帶，為南亞最具爆發風險的邊境熱點，旅客應嚴格遵守禁區令。",
-        choices: [
-          { l: "僅在核准安全觀景區停留，絕不靠近禁區", dm: -600, dh: 0, dv: 10, dp: 4, dg: 2, r: "理性克制讓你安全完成地理田野觀察。" },
-          { l: "主動向旅宿確認最新邊境通行通報", dm: -200, dh: 2, dv: 6, dp: 4, dg: 1, r: "掌握風險資訊是最強護身符。" },
-          { l: "好奇嘗試私下穿越管制哨拍攝對岸陣地", dm: -4500, dh: -16, dv: -14, dp: -40, dg: 0, deathTag: "border", r: "觸發武裝警戒，行程強制終止並遭遣返！" }
-        ]
-      },
-      {
-        id: "T52", country: "巴基斯坦", region: "北部山區", name: "喀喇崑崙公路埡口", cat: "nature", x: 264, y: 92,
-        textbook: "中巴經濟走廊與冰川峽谷",
-        desc: "蜿蜒懸崖上的世界最高柏油公路連接中巴兩國，卡車緩慢穿過冰川融水切割的壯觀峽谷。",
-        insight: "喀喇崑崙公路是「一帶一路」中巴經濟走廊關鍵陸路，但地質脆弱、崩塌頻發且長期維運成本高昂。",
-        choices: [
-          { l: "包正規高底盤四驅車白天安全行駛", dm: -2200, dh: -2, dv: 6, dp: 2, dg: 2, r: "收穫一生難忘的雪山公路視野。" },
-          { l: "記錄沿線地緣建設與崩塌防護工程", dm: -400, dh: 0, dv: 2, dp: 0, dg: 2, r: "紮實結合自然地理與地緣經濟。" },
-          { l: "大雪封路前強行搭便車搶過高海拔埡口", dm: -800, dh: -24, dv: -10, dp: 0, dg: 0, deathTag: "altitude", r: "受困風雪中失溫險象環生！" }
-        ]
-      },
-      {
-        id: "T53", country: "巴基斯坦", region: "北部山區", name: "罕薩山谷長壽村", cat: "human", x: 286, y: 102,
-        textbook: "高山綠洲與灌溉渠網",
-        desc: "雪山環抱的梯田開滿杏花，村民飲用冰川融水與天然果乾，親切熱情且識字率遠超周邊地區。",
-        insight: "罕薩山谷依托精巧的冰川導水渠網發展高山綠洲農業，被視為社群互助與生態調適典範。",
-        choices: [
-          { l: "入住民宿支持社區旅遊並學習引水技術", dm: -1000, dh: 8, dv: 0, dp: 0, dg: 2, r: "空氣清新心情舒暢，體力明顯回升！" },
-          { l: "向當地長輩請教高山梯田永續農法", dm: -200, dh: 4, dv: -2, dp: 0, dg: 2, r: "溫暖又充滿智慧的山居對話。" },
-          { l: "隨意採摘民宅未熟果實且忽視夜晚低溫", dm: -300, dh: -10, dv: -4, dp: 0, dg: 0, r: "著涼加腹痛影響了後續步伐。" }
-        ]
-      },
-      {
-        id: "T54", country: "巴基斯坦", region: "信德省", name: "卡拉奇深水商港", cat: "econ", x: 152, y: 368,
-        textbook: "最大港都與都會治安挑戰",
-        desc: "龐大貨櫃船與繁華市集交織，但人口暴增導致交通擁擠且入夜後部分街區治安亮起紅燈。",
-        insight: "卡拉奇是巴基斯坦經濟心臟與最大出海口，近年伴隨快速都市化出現水電短缺與安全管理課題。",
-        choices: [
-          { l: "僅使用認證叫車平台並於天黑前返旅宿", dm: -850, dh: 2, dv: 8, dp: 2, dg: 1, r: "順利完成南線海港轉乘規劃。" },
-          { l: "在安全商區記錄海運出口與經濟結構", dm: -400, dh: 0, dv: 4, dp: 0, dg: 2, r: "充實的港口地理觀察。" },
-          { l: "深夜單獨拿著手機站在路邊滑地圖找路", dm: -5200, dh: -10, dv: -12, dp: -4, dg: 0, r: "瞬間遭飛車歹徒搶走財物！" }
-        ]
-      },
-      // ---- 斯里蘭卡 (T55–T62，共 8 景) ----
-      {
-        id: "T55", country: "斯里蘭卡", region: "沿海", name: "可倫坡海濱商區", cat: "econ", x: 434, y: 678,
-        textbook: "印度洋樞紐與經濟復甦",
-        desc: "閃亮的港口新城高樓與殖民建築並列，剛經歷外債破產風暴的物價仍讓人感受到通貨膨脹痕跡。",
-        insight: "斯里蘭卡扼守印度洋東西航道咽喉，2022 年因外債危機破產，目前正推動觀光與財政改革復甦。",
-        choices: [
-          { l: "使用正規 APP 叫車並支援當地合法商旅", dm: -800, dh: 2, dv: 6, dp: 2, dg: 2, r: "避開機場黃牛，順暢展開環島之旅。" },
-          { l: "整理斯里蘭卡 ETA 簽證與緊急聯繫資訊", dm: -200, dh: 0, dv: 4, dp: 4, dg: 1, r: "通關順暢零負擔。" },
-          { l: "誤信高匯率私人換匯及天價市區嘟嘟車", dm: -4600, dh: -2, dv: -10, dp: 0, dg: 0, r: "短程車資竟然被喊到十倍價格！" }
-        ]
-      },
-      {
-        id: "T56", country: "斯里蘭卡", region: "山區", name: "康提佛牙寺市區", cat: "scam", x: 456, y: 668,
-        textbook: "佛教聖地與觀光香料詐術",
-        desc: "湖畔白廟莊嚴肅穆，但街口「友善導遊」拼命要帶你去免費參觀國營草本香料園領贈品。",
-        insight: "康提經典騙局是免費載往「假國營香料園」，塗抹藥膏後高壓推銷數倍高價精油與假醫療品。",
-        miniGame: { q: "司機熱心說「順路去政府補助的草本香料園免費體驗」，你應該？", good: "禮貌回絕並明確要求直達佛牙寺", bad: "覺得不買沒關係進去吹風免費按摩" },
-        choices: [
-          { l: "直接前往佛牙寺並嚴守遮肩脫鞋禮儀", dm: -600, dh: 2, dv: 6, dp: 2, dg: 2, r: "安靜體會上座部佛教莊嚴氛圍。" },
-          { l: "與當地長輩聊聊茶業與佛教節慶文化", dm: -250, dh: 4, dv: -2, dp: 0, dg: 2, r: "溫暖友善的島嶼日常。" },
-          { l: "進香料園抹了藥油被迫高價買整套藥膏", dm: -7200, dh: -2, dv: -10, dp: 0, dg: 0, r: "連小費加上誇大藥材荷包大出血！" }
-        ]
-      },
-      {
-        id: "T57", country: "斯里蘭卡", region: "山區", name: "努沃勒埃利耶茶園", cat: "human", x: 462, y: 682,
-        textbook: "殖民栽培業與錫蘭紅茶",
-        desc: "雲霧繚繞的丘陵鋪滿翠綠茶梯田，採茶女工背著竹籃穿梭其中，但微薄日薪仍令人心酸。",
-        insight: "英國殖民時期引進的熱帶栽培業成就錫蘭紅茶世界聲譽，今日卻面臨勞權偏低與極端氣候減產考驗。",
-        choices: [
-          { l: "參訪公平貿易茶廠與女工協力社", dm: -1000, dh: 6, dv: 0, dp: 0, dg: 2, r: "喝到最香醇的紅茶並支持合理報酬。" },
-          { l: "記錄海拔溫度如何造就紅茶層次風味", dm: -300, dh: 4, dv: 0, dp: 0, dg: 2, r: "完美印證熱帶山區農業垂直分布。" },
-          { l: "隨意購買路邊無封口混充高價白毫茶", dm: -2800, dh: 0, dv: -6, dp: 0, dg: 0, r: "開封發現是廉價陳年茶末。" }
-        ]
-      },
-      {
-        id: "T58", country: "斯里蘭卡", region: "山區", name: "艾拉九孔橋山線", cat: "danger", x: 472, y: 690,
-        textbook: "山地鐵路與網紅致命效應",
-        desc: "藍色高山火車緩緩駛出茶園拱橋，眾多遊客擠在窄小軌道旁甚至身體懸空掛出車廂外搶拍。",
-        insight: "為拍攝社群美照而探出高速火車門或坐在鐵軌中央，近年已在斯里蘭卡引發多起致命摔落與撞擊事故。",
-        choices: [
-          { l: "於橋下安全茶園觀景坡拍攝全景火車", dm: -300, dh: 4, dv: 6, dp: 0, dg: 2, r: "構圖更壯麗而且百分之百安全！" },
-          { l: "在車廂內坐穩窗邊欣賞雲霧茶山風景", dm: -400, dh: 4, dv: 4, dp: 0, dg: 1, r: "享受最放鬆的鐵道慢旅。" },
-          { l: "模仿網紅懸空掛在車門外擺拍轉彎", dm: -300, dh: -24, dv: -12, dp: 0, dg: 0, deathTag: "accident", r: "肩膀擦撞山壁樹枝重摔進車廂！" }
-        ]
-      },
-      {
-        id: "T59", country: "斯里蘭卡", region: "沿海", name: "尼甘布漁村礁湖", cat: "nature", x: 432, y: 654,
-        textbook: "潟湖漁業與海洋生態",
-        desc: "三角風帆船乘風破浪返港，沙灘上鋪滿曬乾的小魚，清晨魚市場交易聲此起彼落。",
-        insight: "潟湖地形兼具天然避風港與養殖機能，但也特別容易受到塑膠海廢與沿岸水位上升衝擊。",
-        choices: [
-          { l: "記錄潟湖與潮間帶傳統風帆漁業作業", dm: -350, dh: 2, dv: 2, dp: 0, dg: 2, r: "看見海島聚落的生態節奏。" },
-          { l: "參與旅宿淨灘並妥善分類旅遊垃圾", dm: -100, dh: 2, dv: 2, dp: 0, dg: 2, r: "為守護印度洋盡一份心力。" },
-          { l: "未塗防曬赤腳踩在滿是魚刺礁石的淺水", dm: 0, dh: -12, dv: -4, dp: 0, dg: 0, r: "腳底割傷且嚴重曬傷。" }
-        ]
-      },
-      {
-        id: "T60", country: "斯里蘭卡", region: "沿海", name: "雅拉國家公園", cat: "nature", x: 482, y: 702,
-        textbook: "季風森林與人象衝突",
-        desc: "乾爽草原與潟湖棲息著密集的錫蘭花豹與亞洲象，吉普車司機突然猛踩油門試圖逼近大象拍照。",
-        insight: "棲地碎片化加劇南亞「人象衝突」；生態旅遊守則是保持安全車距、熄火安靜且絕不餵食。",
-        choices: [
-          { l: "要求司機保持距離安靜以望遠鏡觀察", dm: -1800, dh: 4, dv: 4, dp: 0, dg: 2, r: "幸運遠觀花豹優雅穿越林道！" },
-          { l: "記錄人象衝突預警圍籬與保育方式", dm: -400, dh: 2, dv: 2, dp: 0, dg: 2, r: "紮實的生態地理觀察。" },
-          { l: "默許司機狂飆逼近野生象群閃光燈連拍", dm: -1500, dh: -20, dv: -8, dp: 0, dg: 0, deathTag: "accident", r: "受驚大象怒衝吉普車險些翻覆！" }
-        ]
-      },
-      {
-        id: "T61", country: "斯里蘭卡", region: "山區", name: "獅子岩希吉里耶", cat: "danger", x: 458, y: 642,
-        textbook: "火山岩頸與熱季攀登",
-        desc: "兩百公尺高的橘紅巨岩孤聳於平疇之上，鐵梯陡峭曝曬且偶爾傳出野生虎頭蜂驚擾消息。",
-        insight: "獅子岩為古老岩漿冷卻侵蝕殘留的岩頸奇觀，高溫曝曬時攀登對長者心肺負荷極大。",
-        choices: [
-          { l: "清晨開門即慢步登頂並大量補充水分", dm: -1500, dh: -2, dv: 4, dp: 0, dg: 2, r: "避開人龍與酷暑，飽覽水上宮殿遺址！" },
-          { l: "僅欣賞底部花園水池與遠眺巨岩雄姿", dm: -600, dh: 4, dv: 2, dp: 0, dg: 1, r: "體力保留極佳且視角開闊。" },
-          { l: "正午酷熱大聲喧嘩且沒帶半滴水硬衝頂", dm: -500, dh: -22, dv: -8, dp: 0, dg: 0, deathTag: "heat", r: "半途熱衰竭頭暈加上驚擾蜂群！" }
-        ]
-      },
-      {
-        id: "T62", country: "斯里蘭卡", region: "沿海", name: "漢班托塔深水港", cat: "econ", x: 468, y: 712,
-        textbook: "一帶一路與債務地緣政治",
-        desc: "寬闊寂靜的深水港碼頭吊車高聳，當地司機無奈指出當初興建的機場與港口背負龐大外債。",
-        insight: "漢班托塔港因無法償還開發貸款而簽署 99 年租約，成為國際討論「債務陷阱外交」的代表地標。",
-        choices: [
-          { l: "記錄港口位置對印度洋航道的戰略意義", dm: -400, dh: 0, dv: 4, dp: 0, dg: 3, r: "一舉連通課本地緣政治與經濟危機！" },
-          { l: "遠眺港口週邊並遵守管制區攝影規範", dm: -300, dh: 2, dv: 4, dp: 2, dg: 1, r: "合規安全完成實察。" },
-          { l: "無視警告飛空拍機俯拍敏感港區設施", dm: -4000, dh: -4, dv: -8, dp: -20, dg: 0, r: "遭海警盤查扣機並罰款！" }
-        ]
-      },
-      // ---- 孟加拉 (T63–T70，共 8 景) ----
-      {
-        id: "T63", country: "孟加拉", region: "三角洲", name: "達卡舊城區", cat: "econ", x: 638, y: 368,
-        textbook: "全球最高人口密度首都",
-        desc: "色彩繽紛的人力三輪車如浪潮塞滿十字路口，喇叭聲震耳欲聾，你還得小心隨身手機。",
-        insight: "達卡坐落於全球最大三角洲低地，人口密度極高且交通基礎設施超載，台灣旅客需事前辦妥簽證。",
-        choices: [
-          { l: "妥善保管簽證並採步行搭配捷運緩慢移動", dm: -600, dh: -2, dv: 6, dp: 4, dg: 2, r: "有效避開驚人塞車與街頭扒手。" },
-          { l: "觀察三輪車彩繪藝術與高密度街廓", dm: -300, dh: 0, dv: 2, dp: 0, dg: 2, r: "充滿生命力的南亞都市紀實。" },
-          { l: "在無止境車陣中將相機伸出車窗外滑拍", dm: -4800, dh: -6, dv: -10, dp: 0, dg: 0, r: "瞬間被車旁少年搶走裝置逃入小巷！" }
-        ]
-      },
-      {
-        id: "T64", country: "孟加拉", region: "三角洲", name: "達卡成衣工業園區", cat: "econ", x: 626, y: 354,
-        textbook: "快時尚分工與勞工處境",
-        desc: "數萬名女工湧出巨大成衣廠，街角仍看得到對最低工資與工安標準抗議的布條與討論。",
-        insight: "孟加拉為全球第二大成衣出口國，歐美平價快時尚的背後，常伴隨超長工時與染整廢水污染外部成本。",
-        choices: [
-          { l: "訪問公平貿易組織了解紡織廠工安改革", dm: -450, dh: 0, dv: 2, dp: 0, dg: 3, r: "將全球化產業鏈的真實代價刻在心裡！" },
-          { l: "紀錄工廠排放與河岸環境影響", dm: -200, dh: -2, dv: 2, dp: 0, dg: 2, r: "深度連結經濟與環境永續議題。" },
-          { l: "未申請許可擅闖作業中廠房與保安衝突", dm: -2000, dh: -6, dv: -8, dp: -10, dg: 0, r: "引發驅離與證件查問。" }
-        ]
-      },
-      {
-        id: "T65", country: "孟加拉", region: "三角洲", name: "薩瓦爾河岸紀念地", cat: "human", x: 616, y: 368,
-        textbook: "拉納廣場教訓與防災",
-        desc: "河畔低地雨季隨時淹沒街道，曾經發生的工廠倒塌悲劇提醒世界廉價建築的致命代價。",
-        insight: "2013 年拉納廣場倒塌造成逾千名工人罹難，促使全球品牌與孟加拉推動嚴格的建築與消防稽查。",
-        choices: [
-          { l: "安靜追思並記錄建築結構抗災改革歷程", dm: -250, dh: 2, dv: 2, dp: 0, dg: 2, r: "極具反省深度的公民地理行程。" },
-          { l: "確認住宿飯店消防逃生梯與高樓安全", dm: -500, dh: 4, dv: 6, dp: 0, dg: 1, r: "旅行安全意識全面升級！" },
-          { l: "雨季仍貪便宜入住牆面明顯滲水裂縫旅舍", dm: -100, dh: -14, dv: -8, dp: 0, dg: 0, r: "半夜漏水跳電被迫狼狽換館。" }
-        ]
-      },
-      {
-        id: "T66", country: "孟加拉", region: "三角洲", name: "吉大港拆船工業區", cat: "nature", x: 678, y: 404,
-        textbook: "跨國廢棄物與環境正義",
-        desc: "巨大退役貨輪擱淺在灰色泥灘上，工人冒著高風險切割含石綿與重金屬鋼板，濃煙籠罩海岸。",
-        insight: "全球高比例報廢船舶被運往孟加拉、印度與巴基斯坦海灘拆解，凸顯跨國環境正義與職災問題。",
-        choices: [
-          { l: "於遠處公共觀景處記錄拆船產業空間", dm: -450, dh: -2, dv: 4, dp: 0, dg: 3, r: "直擊全球化下最震撼的環境案例。" },
-          { l: "與環保研究員討論安全拆船法規進展", dm: -300, dh: 0, dv: 2, dp: 0, dg: 2, r: "滿載思辨價值的學習旅程。" },
-          { l: "無護具偷跑進重油污染泥灘撿拾廢鐵拍照", dm: -600, dh: -20, dv: -10, dp: -6, dg: 0, r: "吸入毒煙又割傷腿部，嚴重感染！" }
-        ]
-      },
-      {
-        id: "T67", country: "孟加拉", region: "沿海", name: "科克斯巴札爾長灘", cat: "danger", x: 682, y: 432,
-        textbook: "孟加拉灣氣旋與風暴潮",
-        desc: "綿延百公里的沙灘迎著洶湧浪花，遠方海平面低氣壓雲牆翻湧，手機突然響起紅色氣旋警報！",
-        insight: "孟加拉灣漏斗狀地形與低窪三角洲使風暴潮破壞力驚人，遇警報必須第一時間往內陸高地混凝土避難所撤離。",
-        miniGame: { q: "海岸邊收到熱帶氣旋風暴潮警報，下列哪項撤離方式最安全？", good: "立刻離開低窪海灘前往內陸混凝土避難所", bad: "留在海邊木屋關緊門窗看巨浪" },
-        choices: [
-          { l: "立刻配合防災指示轉往內陸高層安全建物", dm: -1200, dh: 2, dv: 8, dp: 0, dg: 2, r: "完美避開狂風巨浪與淹水危機！" },
-          { l: "提前改簽往達卡方向交通工具避災", dm: -2000, dh: 0, dv: 6, dp: 0, dg: 1, r: "損失小錢但保全了最大安全。" },
-          { l: "無視紅旗跑去海邊開直播拍攝氣旋大浪", dm: -500, dh: -30, dv: -12, dp: 0, dg: 0, deathTag: "flood", r: "風暴潮倒灌捲走所有裝備，生死一線！" }
-        ]
-      },
-      {
-        id: "T68", country: "孟加拉", region: "東北山區", name: "錫爾赫特茶山濕地", cat: "nature", x: 668, y: 342,
-        textbook: "洪泛濕地與季風生態",
-        desc: "雨季時整片低地化作內陸水鄉，漁舟穿梭於浸水的綠樹之間，形成獨特的沼澤森林風光。",
-        insight: "錫爾赫特位於梅克納河上游與印度迎風山麓交界，豪雨時易積水卻也孕育豐富茶園與濕地漁業。",
-        choices: [
-          { l: "穿妥防滑雨鞋搭正規船隻巡禮沼澤林", dm: -950, dh: 4, dv: 2, dp: 0, dg: 2, r: "彷彿滑行在翡翠鏡面上的奇幻體驗！" },
-          { l: "在乾燥山坡茶園品茶避雨休息", dm: -500, dh: 6, dv: 0, dp: 0, dg: 1, r: "雨聲茶香徹底療癒疲勞。" },
-          { l: "強降雨仍貿然步行橫越暴漲泥濘堤道", dm: -200, dh: -16, dv: -6, dp: 0, dg: 0, deathTag: "flood", r: "腳滑跌入急流差點嗆水！" }
-        ]
-      },
-      {
-        id: "T69", country: "孟加拉", region: "三角洲", name: "孫德爾本斯紅樹林", cat: "nature", x: 604, y: 422,
-        textbook: "紅樹林防災與鹽水入侵",
-        desc: "盤根錯節的氣生根如天然綠色長城擋住海浪，濕熱空氣中蚊群飛舞，河岸不時傳來孟加拉虎蹤跡。",
-        insight: "世界最大紅樹林生態系可大幅緩衝氣旋風暴潮，但氣候暖化與海平面上升正加劇土地鹽化。",
-        choices: [
-          { l: "跟隨持證巡林船隊安靜遠觀並強化防蚊", dm: -1600, dh: 2, dv: 4, dp: 2, dg: 3, r: "親見紅樹林護岸奇蹟，印記大進帳！" },
-          { l: "紀錄潮汐鹽度變化對周邊稻作的衝擊", dm: -400, dh: 0, dv: 2, dp: 0, dg: 2, r: "具體印證全球暖化對南亞的衝擊。" },
-          { l: "脫隊赤腳踏入泥灘近距離追拍野獸腳印", dm: -400, dh: -22, dv: -10, dp: 0, dg: 0, deathTag: "accident", r: "遭毒蚊叮咬發燒並驚動潛伏危險！" }
-        ]
-      },
-      {
-        id: "T70", country: "孟加拉", region: "三角洲", name: "巴里薩爾水上市場", cat: "danger", x: 632, y: 404,
-        textbook: "水上運輸與超載渡輪風險",
-        desc: "清晨數十艘滿載番石榴的木舟在河道交易，大型渡輪甲板卻擠到連站立空間都沒有還打算出航。",
-        insight: "孟加拉河網密布高度仰賴水路，但超載加上季風驟雨常導致重大翻船事故，務必確認救生設備。",
-        choices: [
-          { l: "選乘載客未滿的小型平穩接駁船並穿救生衣", dm: -700, dh: 4, dv: 6, dp: 0, dg: 2, r: "平安體驗世界級水上果菜市集！" },
-          { l: "於安全木橋高處記錄三角洲水道生活網", dm: -200, dh: 2, dv: 2, dp: 0, dg: 2, r: "既精彩又零落水風險。" },
-          { l: "為了省錢硬擠進嚴重傾斜的超載大渡輪", dm: -200, dh: -22, dv: -10, dp: 0, dg: 0, deathTag: "flood", r: "突遇強風浪進水，驚恐逃生！" }
-        ]
-      },
-      // ---- 不丹 (T71–T75，共 5 景) ----
-      {
-        id: "T71", country: "不丹", region: "帕羅", name: "帕羅河谷機場", cat: "econ", x: 616, y: 232,
-        textbook: "高價值低密度觀光與 SDF",
-        desc: "飛機靈巧穿過陡峭峽谷降落在唯一國際跑道，邊檢再次核對每日永續發展費（SDF）與預約行程。",
-        insight: "不丹奉行國民幸福總值（GNH），透過收取每日 SDF 永續費控制遊客量並保護高山森林與文化。",
-        choices: [
-          { l: "按規繳清 SDF 並聽從認證導遊簡報", dm: -3200, dh: 4, dv: 6, dp: 8, dg: 2, r: "完美感受零推銷、秩序井然的幸福山國！" },
-          { l: "記錄 SDF 收入如何投入免費醫療與教育", dm: -400, dh: 2, dv: 2, dp: 2, dg: 2, r: "深刻理解永續觀光的政策成本。" },
-          { l: "試圖偽造停留天數規避永續發展費", dm: -9500, dh: -4, dv: -10, dp: -28, dg: 0, r: "遭海關即時查獲補罰並留紀錄！" }
-        ]
-      },
-      {
-        id: "T72", country: "不丹", region: "廷布", name: "廷布首都政府區", cat: "human", x: 630, y: 226,
-        textbook: "無紅綠燈首都與傳統服裝",
-        desc: "穿戴國服的市民在白牆紅檐建築間從容漫步，交警以優雅手勢指揮著這座沒有紅綠燈的首都。",
-        insight: "不丹要求官方與寺院場合穿著傳統服裝（男 Gho、女 Kira），展現小國對本土文化認同的堅持。",
-        choices: [
-          { l: "尊重禮儀租借傳統服飾造訪扎西卻宗", dm: -900, dh: 4, dv: 2, dp: 4, dg: 2, r: "贏得在地居民熱烈掌聲與合照！" },
-          { l: "拜訪國家織布博物館記錄文化保存", dm: -450, dh: 2, dv: 2, dp: 0, dg: 2, r: "認識喜馬拉雅手工藝精髓。" },
-          { l: "亂闖國家會議管制區且不配合攝影規定", dm: -1500, dh: -2, dv: -6, dp: -12, dg: 0, r: "遭到導遊緊急勸阻並記違規。" }
-        ]
-      },
-      {
-        id: "T73", country: "不丹", region: "山區", name: "普納卡宗河谷", cat: "nature", x: 644, y: 228,
-        textbook: "低谷暖濕氣候與水力發電",
-        desc: "翻越山口降入海拔較低的溫暖河谷，兩條湍急冰川河匯流處佇立著被譽為最美宗堡的白色宮殿。",
-        insight: "不丹利用喜馬拉雅豐富水力出口電力至印度，成為國家最大外匯與碳負排放的重要支柱。",
-        choices: [
-          { l: "走過吊橋欣賞雙河匯流並了解水電外銷", dm: -600, dh: 6, dv: 2, dp: 0, dg: 2, r: "氣候溫潤舒適，體力與心情大加分！" },
-          { l: "記錄宗堡結合宗教與行政的空間配置", dm: -300, dh: 4, dv: 0, dp: 0, dg: 2, r: "紮實的人文地理收穫。" },
-          { l: "無視警示翻下吊橋靠近湍急冰冷河床", dm: -200, dh: -16, dv: -6, dp: 0, dg: 0, r: "踩滑碎石重重摔傷膝蓋！" }
-        ]
-      },
-      {
-        id: "T74", country: "不丹", region: "帕羅", name: "帕羅虎穴寺步道", cat: "danger", x: 618, y: 220,
-        textbook: "垂直海拔健行與高山體力",
-        desc: "寺廟宛如貼在海拔 3,120 公尺的垂直絕壁上，連續陡升三小時對膝蓋與心肺是極大考驗。",
-        insight: "不丹重視森林覆蓋率不低於 60%，但陡峭山徑需量力而為，切勿因面子問題強行加速。",
-        choices: [
-          { l: "配好登山杖慢步分段休息，安全登頂", dm: -900, dh: -6, dv: 4, dp: 0, dg: 3, r: "佇立在絕壁佛寺前感動到屏住呼吸！" },
-          { l: "在半山腰咖啡廳遠望虎穴寺雄姿折返", dm: -600, dh: 4, dv: 2, dp: 0, dg: 1, r: "輕鬆無壓力，照樣美照滿滿。" },
-          { l: "憋氣硬跟年輕隊友狂衝階梯忽視胸悶", dm: -800, dh: -24, dv: -8, dp: 0, dg: 0, deathTag: "altitude", r: "缺氧眩暈摔坐階梯，嚇壞眾人！" }
-        ]
-      },
-      {
-        id: "T75", country: "不丹", region: "山區", name: "崗提冰川黑頸鶴谷", cat: "nature", x: 654, y: 236,
-        textbook: "碳負國家與生態保育",
-        desc: "U 型冰川谷地濕地廣闊，冬季有珍貴的黑頸鶴自青藏高原飛來越冬，全谷夜間禁止刺眼霓虹燈。",
-        insight: "不丹森林吸收的二氧化碳量高於全國排放，是全球極少數實現「碳負排放」的永續典範國家。",
-        choices: [
-          { l: "參加黑頸鶴保育中心導覽並輕聲觀察", dm: -700, dh: 6, dv: 2, dp: 0, dg: 2, r: "純淨空氣讓人宛如重生！" },
-          { l: "拜訪農家體驗低碳木屋生活與生態旅遊", dm: -850, dh: 8, dv: 0, dp: 0, dg: 2, r: "難得的深度慢旅體驗。" },
-          { l: "大喊大叫追趕濕地鳥群驚擾保育區", dm: -1500, dh: -2, dv: -8, dp: -10, dg: 0, r: "遭到保育員嚴厲制止與罰款。" }
-        ]
-      },
-      // ---- 馬爾地夫 (T76–T80，共 5 景) ----
-      {
-        id: "T76", country: "馬爾地夫", region: "環礁", name: "馬列環礁首都", cat: "econ", x: 296, y: 704,
-        textbook: "低地珊瑚島國與淡水危機",
-        desc: "密度驚人的高樓幾乎填滿整座小小珊瑚島，海風帶著鹹味，全國高度依賴海水淡化與跨島渡輪。",
-        insight: "馬爾地夫平均海拔僅約 1.5 公尺，面臨海平面上升存亡威脅；也是南亞人均 GDP 最高卻極度仰賴進口的國家。",
-        choices: [
-          { l: "使用公共多尼渡輪往返居民島省錢又在地", dm: -600, dh: 2, dv: 4, dp: 2, dg: 2, r: "順利銜接環礁交通，省下昂貴快艇費！" },
-          { l: "參觀海堤與人工填海島了解氣候調適", dm: -350, dh: 0, dv: 2, dp: 0, dg: 2, r: "直擊島國對抗海平面上升的實證。" },
-          { l: "無防備接受黑牌水上計程車天價轉乘", dm: -6800, dh: -2, dv: -10, dp: 0, dg: 0, r: "才搭二十分鐘卻被收了離譜美金！" }
-        ]
-      },
-      {
-        id: "T77", country: "馬爾地夫", region: "環礁", name: "渡假島水上屋群", cat: "nature", x: 308, y: 722,
-        textbook: "一島一飯店與珊瑚白化",
-        desc: "蒂芬妮藍的礁湖清澈見底，水上屋下方卻出現部分失去色澤的白化珊瑚，告示提醒勿踩踏礁岩。",
-        insight: "海水異常升溫導致珊瑚白化，進而削弱珊瑚礁保護島嶼免於巨浪侵蝕的天然屏障功能。",
-        choices: [
-          { l: "使用海洋友善防曬乳且浮潛絕不踩珊瑚", dm: -2200, dh: 6, dv: 2, dp: 0, dg: 2, r: "悠游熱帶魚群間，守護藍色生態！" },
-          { l: "聽海洋生物學家分享珊瑚復育計畫", dm: -600, dh: 4, dv: 0, dp: 0, dg: 2, r: "滿載感動的永續旅遊紀錄。" },
-          { l: "貪便宜撿拾活體貝殼珊瑚打算塞進行李", dm: -5500, dh: -2, dv: -8, dp: -22, dg: 0, r: "違反嚴格環保法，機場海關重罰！" }
-        ]
-      },
-      {
-        id: "T78", country: "馬爾地夫", region: "環礁", name: "馬富施居民島", cat: "econ", x: 284, y: 728,
-        textbook: "平民民宿經濟與廢棄物",
-        desc: "開放居民島經營民宿讓背包客也能平價圓夢，但垃圾清運與外來文化磨合仍是島民每天的難題。",
-        insight: "居民島旅遊分散了渡假集團獨佔獲利，但也考驗珊瑚小島的垃圾處理與用水承載力。",
-        choices: [
-          { l: "遵守島規帶走一次性塑膠並支持本地餐館", dm: -900, dh: 6, dv: 2, dp: 0, dg: 2, r: "輕鬆自在又友善的環礁慢活！" },
-          { l: "記錄居民島污水與淡化設備運作困境", dm: -250, dh: 2, dv: 2, dp: 0, dg: 2, r: "看懂天堂島嶼背後的現實難題。" },
-          { l: "誤訂無合法證照超低價出海船遭半路加價", dm: -3800, dh: -4, dv: -8, dp: 0, dg: 0, r: "被迫在海上多付現金才能回岸。" }
-        ]
-      },
-      {
-        id: "T79", country: "馬爾地夫", region: "環礁", name: "無人島珊瑚淺灘", cat: "danger", x: 302, y: 742,
-        textbook: "環礁海流與孤島風險",
-        desc: "四面無邊際的漸層藍海令人忘我，但漲潮速度快得驚人，島緣突然出現急速往外海推的暗流！",
-        insight: "珊瑚環礁缺口在退漲潮時會產生強勁潮汐流，切勿獨自遠游離開浮潛繩與救生員視線。",
-        choices: [
-          { l: "穿妥救生背心並結伴在淺礁區內浮潛", dm: -600, dh: 4, dv: 6, dp: 0, dg: 2, r: "平安飽覽五彩斑斕的海底花園！" },
-          { l: "隨時關注潮汐時間於漲潮前撤回主島", dm: -300, dh: 2, dv: 4, dp: 0, dg: 1, r: "精準判斷海洋安全。" },
-          { l: "獨自游出環礁邊緣追逐海龜遇強勁退潮流", dm: -400, dh: -28, dv: -12, dp: 0, dg: 0, deathTag: "accident", r: "體力耗盡漂向外海，幸被巡艇救起！" }
-        ]
-      },
-      {
-        id: "T80", country: "馬爾地夫", region: "環礁", name: "舊城清真寺社區", cat: "human", x: 270, y: 710,
-        textbook: "伊斯蘭島規與服裝禮儀",
-        desc: "古老的珊瑚石清真寺訴說著海洋宗教傳播史，居民島上明確規定非指定比基尼海灘禁止裸露泳裝與飲酒。",
-        insight: "馬爾地夫為全體信奉伊斯蘭教的島國，只有在無人渡假島或居民島劃定的 Bikini Beach 才允許穿著泳裝。",
-        choices: [
-          { l: "遵守島規換上長袖外出並安靜參觀古寺", dm: -350, dh: 4, dv: 4, dp: 4, dg: 2, r: "獲得島民熱情招待並拍下珊瑚石工藝！" },
-          { l: "向居民請教伊斯蘭文化與海洋歷史交會", dm: -200, dh: 4, dv: 0, dp: 0, dg: 2, r: "圓滿完成尊重多元文化的收尾。" },
-          { l: "穿泳裝在居民島街頭亂逛並私帶酒精飲料", dm: -3200, dh: -2, dv: -8, dp: -16, dg: 0, r: "違反當地法規遭檢舉沒收與罰鍰！" }
-        ]
-      }
-    ];
-
-    // =========================================================================
-    // 4. 動態身分／年齡／同行／季節數值與提示計算
-    // =========================================================================
-    function resolveTriggerVariants(tr, state) {
-      const g = state.gender;
-      const a = state.age;
-      const grp = state.group;
-      const notes = [];
-      let riskMod = 0;
-
-      // Season effects
-      if (state.season === "monsoon" && (
-        tr.country === "孟加拉" ||
-        ["西高止山","三角洲","東北山區","喜馬拉雅","沿海"].includes(tr.region)
-      )) {
-        notes.push("🌧️ 西南季風雨季：土石流、洪患、風浪與蚊蟲風險顯著上升！");
-        riskMod += 5;
-      } else if (state.season === "hot" && (
-        ["拉賈斯坦","信德省","德里","北方邦","德干高原","旁遮普","南部平原"].includes(tr.region)
-      )) {
-        notes.push("☀️ 北印極端熱季：40–45°C 熱浪警報，正午戶外中暑脫水風險增加！");
-        riskMod += 5;
-      } else if (state.season === "cool" && (
-        ["拉達克","喜馬拉雅","帕羅","廷布","山區","北部山區"].includes(tr.region)
-      )) {
-        notes.push("❄️ 乾涼季高海拔：晴朗能見度佳，但入夜氣溫驟降易失溫！");
-        riskMod += 3;
-      }
-
-      // Gender effects
-      if (g === "f") {
-        if (["T03","T22","T25","T54"].includes(tr.id)) notes.push("👩 女性 × 警覺提醒：優先選擇女性專用空間與明亮主街");
-        if (["T14","T34","T44","T57"].includes(tr.id)) notes.push("👩 女性專屬共鳴：更容易展開當地婦女深度交流（印記 +1）");
-        if (["T35","T80","T47"].includes(tr.id)) notes.push("👩 宗教服裝禮儀：需留意遮肩／頭巾或保守穿著規範");
-      } else if (g === "m") {
-        if (["T08","T16","T25","T56"].includes(tr.id)) notes.push("👨 男性防詐警示：街頭黑市換匯與酒局推銷機率較高");
-        if (["T30","T47"].includes(tr.id)) notes.push("👨 茶館交流優勢：易獲當地商人與長老熱情攀談");
-      } else {
-        if (["T02","T46","T72","T80"].includes(tr.id)) notes.push("🧑 多元性別標記：部分保守區查驗或旅宿需額外確認合規");
-      }
-
-      // Age effects
-      if (a === "youth" && ["T08","T24","T36","T39","T40","T58"].includes(tr.id)) {
-        notes.push("🎒 青年背包客：易因貪便宜或打卡衝動面臨高風險選擇");
-      } else if (a === "mid" && ["T06","T16","T55"].includes(tr.id)) {
-        notes.push("💼 中年財力優勢：識破商業話術加成，但也常成推銷目標");
-      } else if (a === "senior") {
-        if (["T12","T18","T40","T61","T74"].includes(tr.id)) {
-          notes.push("🧓 60+ 樂齡高危警示：高山症／熱浪體力消耗顯著增加！");
-          riskMod += 6;
-        }
-        if (["T11","T14","T47","T53"].includes(tr.id)) {
-          notes.push("🧓 樂齡文化好感：獲當地長輩禮讓與額外款待");
-        }
-      }
-
-      // Group effects
-      if (grp === "solo" && ["T03","T25","T51","T54","T79"].includes(tr.id)) {
-        notes.push("🚶 獨行孤立風險：無旅伴照應，請特別留意人身安全");
-        riskMod += 3;
-      } else if (grp === "duo" && ["T07","T40","T77"].includes(tr.id)) {
-        notes.push("👫 雙人結伴：可互相對帳抓破綻，但需避免拍照／登頂意見衝突");
-      } else if (grp === "kids" && ["T05","T09","T12","T37","T50","T60","T69"].includes(tr.id)) {
-        notes.push("👶 帶兒童家庭：腹瀉、防蚊、走失與動物安全風險加倍");
-        riskMod += 5;
-      } else if (grp === "elder" && ["T05","T12","T18","T21","T37","T61"].includes(tr.id)) {
-        notes.push("👴 帶長輩家庭：重視無障礙如廁、醫療備援與防詐勸阻");
-        riskMod += 5;
-      } else if (grp === "squad" && ["T03","T04","T06","T41","T56","T63"].includes(tr.id)) {
-        notes.push("👥 小型親友團（4–6人）：易被鎖定為高利潤目標，行動須防脫隊");
-      }
-
-      // Vigilance two-way warning
-      if (state.vig < 30 && tr.cat === "scam") {
-        notes.push("⚠️ 戒心過低（<30）：目前非常容易落入詐騙陷阱！");
-      } else if (state.vig > 82 && tr.cat === "human") {
-        notes.push("🛡️ 戒心過高（>82）：過度防備可能錯失友善在地人的溫暖支線");
-      }
-
-      // Build adapted choices (keep clean copies)
-      const choices = tr.choices.map((c, idx) => {
-        let dm = c.dm;
-        let dh = c.dh;
-        let dv = c.dv;
-        let dg = c.dg;
-        let label = c.l;
-
-        // Cost multiplier for group
-        if (dm < 0) dm = Math.round(dm * (GROUPS[grp].costMult || 1));
-        // Risk penalty if risky option in danger season/age
-        if (dh < -8 && riskMod > 0) dh = dh - riskMod;
-        // Insurance protection
-        if (state.items.includes("insurance") && ["T39","T40","T41","T71"].includes(tr.id) && dm < -3000) {
-          dm = Math.round(dm * 0.45);
-          label += "（旅平險減免）";
-        }
-        // Meds protection
-        if (state.items.includes("meds") && ["T09","T18","T40","T50","T69"].includes(tr.id) && dh < 0) {
-          dh = Math.min(-2, dh + 6);
-        }
-        // Gear protection
-        if (state.items.includes("gear") && ["T12","T15","T27","T36","T42"].includes(tr.id) && dh < 0) {
-          dh = Math.min(-2, dh + 5);
-        }
-        // Pouch protection
-        if (state.items.includes("pouch") && tr.cat === "scam" && dm < -3000) {
-          dm = Math.round(dm * 0.65);
-        }
-        // Gender bonus on friendly spots
-        if (g === "f" && ["T14","T34","T44","T57"].includes(tr.id) && idx === 0) {
-          dg += 1;
-        }
-        // Low vigilance scam penalty
-        if (state.vig < 30 && tr.cat === "scam" && dm < 0 && idx === tr.choices.length - 1) {
-          dm = Math.round(dm * 1.25);
-        }
-        return { ...c, l: label, dm, dh, dv, dg };
-      });
-
-      return { notes, choices };
-    }
-
-    // =========================================================================
-    // 5. 跨周目圖鑑 localStorage 管理
-    // =========================================================================
-    function loadAtlas() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return { visited: {}, endings: [], deaths: [] };
-    }
-    function saveAtlas(data) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // 6. 遊戲狀態機與核心變數
-    // =========================================================================
-    let atlasData = loadAtlas();
-    let state = {
-      screen: "TITLE_SETUP", // TITLE_SETUP | MAP_EXPLORE | EVENT_MODAL | ENDING
-      mode: "classroom",     // classroom (10 days) | full (24 days)
-      gender: "f",
-      age: "youth",
-      group: "solo",
-      season: "cool",
-      startPort: "T04",
-      items: ["meds", "pouch"],
-      sound: true,
-
-      // Runtime
-      day: 1,
-      maxDays: 10,
-      dailyMoveMax: 320,
-      dailyMoveLeft: 320,
-      currentNodeId: "T01",
-      money: 48000,
-      hp: 100,
-      vig: 50,
-      pass: 95,
-      geo: 0,
-      visitedIds: [],
-      travelLog: [], // [{id, name, day}]
-      flags: {},
-      deathTag: null,
-      scammedCount: 0,
-      humanCount: 0,
-
-      // Map player position (logical 0..1000 x 0..760)
-      px: 935, py: 105,
-      targetX: 935, targetY: 105,
-      targetTriggerId: null,
-      moving: false,
-      transitAnim: null, // {fromX,fromY,toX,toY,icon,t,dur,targetId,days,cost,hp}
-      hoverNode: null,
-      hoverX: 0, hoverY: 0,
-      routeTarget: null,
-      camX: 430, camY: 360, zoom: 1.05,
-      filter: "all",
-      showLegend: true,
-
-      // Overlays
-      showAtlas: false,
-      showTextbook: false,
-      textbookTab: 0
-    };
-
-    const keysDown = {};
-    let mapCanvas = null;
-    let mapCtx = null;
-    let mapAnimId = null;
-    let mapParticles = [];
-    let mapDragging = false;
-    let dragStartX = 0, dragStartY = 0;
-    let dragMoved = false;
-
-    function initParticles() {
-      mapParticles = [];
-      for (let i = 0; i < 65; i++) {
-        mapParticles.push({
-          x: Math.random() * 1000,
-          y: Math.random() * 760,
-          vx: 0, vy: 0,
-          len: 8 + Math.random() * 14,
-          alpha: 0.25 + Math.random() * 0.45
-        });
-      }
-    }
-    initParticles();
-
-    // =========================================================================
-    // 7. 繪製動態內嵌 SVG 情境插畫
-    // =========================================================================
-    function buildSceneSVG(tr, season) {
-      const sky = season === "monsoon" ? "#4b607f" : season === "hot" ? "#e09f56" : "#6c8ebf";
-      const accent = CAT_META[tr.cat]?.color || "#2e4073";
-      const isMountain = ["拉達克","喜馬拉雅","加德滿都","波卡拉","北部山區","帕羅","廷布"].includes(tr.region);
-      const isOcean = ["馬爾地夫","斯里蘭卡"].includes(tr.country) || ["西岸","沿海"].includes(tr.region);
-      const isDesert = tr.region === "拉賈斯坦" || tr.region === "信德省";
-
-      let content = "";
-      if (isMountain) {
-        content = `
-          <polygon points="0,150 90,50 180,120 265,38 355,115 445,58 560,150" fill="#2e4073" opacity="0.5"/>
-          <polygon points="265,38 296,68 265,64 236,74" fill="#fdfaf2" opacity="0.92"/>
-          <polygon points="90,50 112,72 90,70 70,78" fill="#fdfaf2" opacity="0.88"/>
-          <polygon points="445,58 470,82 444,78 424,86" fill="#fdfaf2" opacity="0.88"/>`;
-      } else if (isOcean) {
-        content = `
-          <rect x="0" y="96" width="560" height="64" fill="#1b365d" opacity="0.82"/>
-          <path d="M0,112 Q70,104 140,112 T280,112 T420,112 T560,112" stroke="#fdfaf2" stroke-width="2" fill="none" opacity="0.6"/>
-          <circle cx="430" cy="48" r="24" fill="#e09f56" opacity="0.85"/>
-          <path d="M120,100 Q175,86 240,100 Z" fill="#2d6a4f"/>`;
-      } else if (isDesert) {
-        content = `
-          <path d="M0,125 Q140,86 280,120 T560,105 L560,160 L0,160 Z" fill="#d9a05b"/>
-          <path d="M0,138 Q180,110 360,136 T560,125 L560,160 L0,160 Z" fill="#b86b00" opacity="0.55"/>
-          <circle cx="465" cy="44" r="26" fill="#c9561e" opacity="0.8"/>`;
-      } else {
-        content = `
-          <rect x="0" y="112" width="560" height="48" fill="#1b365d" opacity="0.45"/>
-          <path d="M160,115 L182,58 L204,115 Z" fill="#241e18" opacity="0.8"/>
-          <path d="M240,115 L240,92 Q278,60 316,92 L316,115 Z" fill="#241e18" opacity="0.78"/>
-          <circle cx="440" cy="46" r="22" fill="#e09f56" opacity="0.85"/>`;
-      }
-
-      const rainLines = season === "monsoon"
-        ? `<g stroke="#fdfaf2" stroke-width="1.2" opacity="0.45">
-            <line x1="60" y1="10" x2="45" y2="55"/><line x1="160" y1="20" x2="145" y2="65"/>
-            <line x1="290" y1="15" x2="275" y2="60"/><line x1="410" y1="22" x2="395" y2="67"/>
-           </g>`
-        : "";
-
-      return `<svg viewBox="0 0 560 155" class="w-full h-32 sm:h-40 rounded-xl border border-[var(--edge)]" style="background:${sky}22">
-        <rect width="560" height="155" fill="${sky}" opacity="0.32"/>
-        ${content}
-        ${rainLines}
-        <rect x="12" y="12" width="76" height="24" rx="12" fill="${accent}"/>
-        <text x="50" y="28" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">${tr.id} · ${CAT_META[tr.cat]?.label}</text>
-      </svg>`;
-    }
-
-    // =========================================================================
-    // 8. Canvas 2D 地圖渲染引擎
-    // =========================================================================
-    function startMapLoop() {
-      if (mapAnimId) cancelAnimationFrame(mapAnimId);
-      let lastTime = performance.now();
-      const tick = (now) => {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        try {
-          if (state.screen === "MAP_EXPLORE" && mapCanvas && mapCtx) {
-            updateMovement(dt);
-            drawMap(now / 1000, dt);
-          }
-        } catch (err) {
-          console.error("Map render error:", err);
-        }
-        mapAnimId = requestAnimationFrame(tick);
-      };
-      mapAnimId = requestAnimationFrame(tick);
-    }
-
-    function updateMovement(dt) {
-      let movedByKey = false;
-      const speed = 170;
-      let dx = 0, dy = 0;
-      if (keysDown["ArrowUp"] || keysDown["KeyW"]) dy -= 1;
-      if (keysDown["ArrowDown"] || keysDown["KeyS"]) dy += 1;
-      if (keysDown["ArrowLeft"] || keysDown["KeyA"]) dx -= 1;
-      if (keysDown["ArrowRight"] || keysDown["KeyD"]) dx += 1;
-      if (dx !== 0 || dy !== 0) {
-        movedByKey = true;
-        const panLen = Math.hypot(dx, dy);
-        state.camX += (dx / panLen) * speed * dt / Math.max(0.65, state.zoom);
-        state.camY += (dy / panLen) * speed * dt / Math.max(0.65, state.zoom);
-      }
-      // Move animation for multi-day transit
-      if (state.transitAnim) {
-        const ta = state.transitAnim;
-        ta.t += dt / ta.dur;
-        const p = Math.min(1, ta.t);
-        state.px = ta.fromX + (ta.toX - ta.fromX) * p;
-        state.py = ta.fromY + (ta.toY - ta.fromY) * p;
-        state.camX += (state.px - state.camX) * 0.1;
-        state.camY += (state.py - state.camY) * 0.1;
-        if (p >= 1) {
-          state.transitAnim = null;
-          state.currentNodeId = ta.targetId;
-          state.day += ta.days;
-          state.money -= ta.cost;
-          state.hp = Math.max(0, Math.min(100, state.hp + ta.hp));
-          state.dailyMoveMax = getDailyQuotaMax(state);
-          state.dailyMoveLeft = ta.days > 0 ? state.dailyMoveMax : Math.max(0, state.dailyMoveLeft - ta.effCost);
-          triggerEvent(ta.targetId);
-        }
-        return;
-      }
-
-      if (!movedByKey && state.moving) {
-        const tx = state.targetX - state.px;
-        const ty = state.targetY - state.py;
-        const dist = Math.hypot(tx, ty);
-        const autoSpeed = 240;
-        if (dist <= autoSpeed * dt + 2) {
-          state.px = state.targetX;
-          state.py = state.targetY;
-          state.moving = false;
-          if (state.targetTriggerId) {
-            const tid = state.targetTriggerId;
-            state.targetTriggerId = null;
-            openRoutePlanner(tid);
-          }
-        } else {
-          state.px += (tx / dist) * autoSpeed * dt;
-          state.py += (ty / dist) * autoSpeed * dt;
-          state.camX += (state.px - state.camX) * 0.08;
-          state.camY += (state.py - state.camY) * 0.08;
-        }
-      }
-    }
-
-    function drawMap(timeSec, dt) {
-      if (!mapCanvas || !mapCtx || !mapCanvas.parentElement) return;
-      const rect = mapCanvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cw = Math.max(320, rect.width);
-      const ch = Math.max(320, rect.height);
-      if (mapCanvas.width !== Math.round(cw * dpr) || mapCanvas.height !== Math.round(ch * dpr)) {
-        mapCanvas.width = Math.round(cw * dpr);
-        mapCanvas.height = Math.round(ch * dpr);
-      }
-
-      const ctx = mapCtx;
-      ctx.save();
-      ctx.scale(dpr, dpr);
-
-      // Ocean background
-      const grad = ctx.createLinearGradient(0, 0, 0, ch);
-      grad.addColorStop(0, "#1b365d");
-      grad.addColorStop(1, "#102440");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, cw, ch);
-
-      // Camera transform
-      ctx.translate(cw / 2, ch / 2);
-      ctx.scale(state.zoom, state.zoom);
-      ctx.translate(-state.camX, -state.camY);
-
-      // Subtle latitude/longitude grid
-      ctx.strokeStyle = "rgba(255,255,255,0.06)";
-      ctx.lineWidth = 1;
-      for (let gx = 0; gx <= 1000; gx += 100) {
-        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 760); ctx.stroke();
-      }
-      for (let gy = 0; gy <= 760; gy += 100) {
-        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1000, gy); ctx.stroke();
-      }
-
-      // South Asia Mainland Silhouette (simplified geographic polygon)
-      ctx.save();
-      ctx.fillStyle = "#f2e7cf";
-      ctx.strokeStyle = "#8c7a5b";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(115, 360);
-      ctx.lineTo(132, 270);
-      ctx.lineTo(190, 175);
-      ctx.lineTo(250, 72);
-      ctx.lineTo(340, 68);
-      ctx.lineTo(435, 118);
-      ctx.lineTo(505, 180);
-      ctx.lineTo(610, 200);
-      ctx.lineTo(715, 225);
-      ctx.lineTo(725, 330);
-      ctx.lineTo(690, 445);
-      ctx.lineTo(655, 448);
-      ctx.lineTo(620, 425);
-      ctx.lineTo(575, 420);
-      ctx.lineTo(485, 515);
-      ctx.lineTo(425, 625);
-      ctx.lineTo(375, 668);
-      ctx.lineTo(328, 635);
-      ctx.lineTo(290, 520);
-      ctx.lineTo(245, 415);
-      ctx.lineTo(185, 378);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Sri Lanka
-      ctx.beginPath();
-      ctx.ellipse(456, 672, 34, 48, -0.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Maldives atoll chain
-      ctx.fillStyle = "#d4c39c";
-      [[296,704],[308,722],[284,728],[302,742],[270,710]].forEach(([mx,my]) => {
-        ctx.beginPath(); ctx.arc(mx, my, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      });
-
-      // Taiwan entry marker box (northeast)
-      ctx.fillStyle = "#e8dac0";
-      ctx.strokeStyle = "#b86b00";
-      ctx.setLineDash([5, 4]);
-      drawRoundRect(ctx, 890, 72, 92, 62, 10);
-      ctx.fill(); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#241e18";
-      ctx.font = "bold 12px 'Noto Sans TC'";
-      ctx.textAlign = "center";
-      ctx.fillText("桃園起飛", 936, 98);
-      ctx.font = "10px 'Noto Sans TC'";
-      ctx.fillText("出發／返台", 936, 122);
-
-      // Thar Desert zone
-      ctx.fillStyle = "rgba(217, 160, 91, 0.35)";
-      ctx.beginPath();
-      ctx.ellipse(245, 305, 58, 48, 0.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#8a5a18";
-      ctx.font = "10px 'Noto Sans TC'";
-      ctx.fillText("塔爾沙漠", 245, 308);
-
-      // Deccan Plateau texture
-      ctx.fillStyle = "rgba(184, 148, 102, 0.22)";
-      ctx.beginPath();
-      ctx.ellipse(370, 485, 78, 92, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#6e5638";
-      ctx.fillText("德干高原", 370, 495);
-
-      // Major Rivers
-      ctx.strokeStyle = "rgba(27, 54, 93, 0.55)";
-      ctx.lineWidth = 2.4;
-      // Indus
-      ctx.beginPath();
-      ctx.moveTo(295, 95); ctx.quadraticCurveTo(235, 195, 175, 345);
-      ctx.stroke();
-      // Ganga
-      ctx.beginPath();
-      ctx.moveTo(355, 180); ctx.quadraticCurveTo(445, 290, 625, 395);
-      ctx.stroke();
-      // Brahmaputra
-      ctx.beginPath();
-      ctx.moveTo(580, 195); ctx.quadraticCurveTo(645, 285, 625, 395);
-      ctx.stroke();
-
-      // Himalayas ridge hatching
-      ctx.strokeStyle = "#5c4c3a";
-      ctx.lineWidth = 2;
-      [[300,110],[350,130],[410,165],[475,205],[545,220],[620,230]].forEach(([hx,hy]) => {
-        ctx.beginPath();
-        ctx.moveTo(hx - 14, hy + 8);
-        ctx.lineTo(hx, hy - 10);
-        ctx.lineTo(hx + 14, hy + 8);
-        ctx.stroke();
-      });
-
-      // Country labels
-      ctx.fillStyle = "rgba(36,30,24,0.68)";
-      ctx.font = "bold 14px 'Noto Serif TC'";
-      ctx.fillText("印度", 410, 390);
-      ctx.fillText("巴基斯坦", 225, 260);
-      ctx.fillText("尼泊爾", 522, 232);
-      ctx.fillText("不丹", 630, 236);
-      ctx.fillText("孟加拉", 638, 378);
-      ctx.fillText("斯里蘭卡", 456, 728);
-      ctx.fillText("馬爾地夫", 29
+function Dash({st}){
+  const it=[["Coins","資本",R(st.m)],["HeartPulse","身心健康",st.h+"%"],["Users","社群認同",st.c+"%"]];
+  return <div className="topbar"><div className="max-w-4xl mx-auto px-4 py-2 grid grid-cols-3 gap-3">
+    {it.map(([i,l,v],k)=><div key={k} className="flex items-center gap-2"><span className="saf"><Ic n={i} size={24}/></span><div><div className="text-xs muted leading-tight">{l}</div><div className={"font-bold leading-tight text-base md:text-xl "+(k===0&&st.m<0?"bad":"")}>{v}</div>
+      {k>0&&<div className="h-1.5 rounded mt-1" style={{background:"var(--edge)",width:80}}><div className="h-1.5 rounded" style={{width:st[k===1?"h":"c"]+"%",background:st[k===1?"h":"c"]>40?"var(--good)":"var(--bad)"}}/></div>}</div></div>)}
+  </div></div>;
+}
+function Timeline({s}){
+  return <ol className="flex gap-1 md:gap-2 my-4" aria-label="人生階段">{STAGES.map((g,i)=><li key={i} className="flex-1 text-center" aria-current={i===s?"step":undefined}>
+    <div className={"mx-auto w-11 h-11 rounded-full flex items-center justify-center border-2 "+(i<s?"good":i===s?"saf":"muted")} style={{borderColor:"currentColor",background:i===s?"var(--card)":"transparent"}}><Ic n={g.i} size={22}/></div>
+    <div className={"text-xs md:text-sm leading-tight mt-1 "+(i===s?"font-bold":"muted")}>{g.a}<br/>{g.t}</div></li>)}</ol>;
+}
+function App(){
+  const [ph,setPh]=useState("home");
+  const [x0,setX0]=useState(null);
+  const [st,setSt]=useState(null);
+  const [qi,setQi]=useState(0);
+  const [fb,setFb]=useState(null);
+  const x=x0&&st?{...x0,m:st.m,h:st.h,c:st.c,e:st.e}:null;
+  const cfg=useMemo(()=>(ph==="play"&&x)?QS[qi].build(x):null,[ph,qi,x0]);
+  const draw=()=>{
+    const rg=pick(["v","p","d"]),rl=pick(["h","i","s","b"]),cl=pick(["l","m","p"]);
+    const C=CL[cl];
+    setX0({rg,rl,cl});
+    setSt({m:C.m,h:85-(rg==="d"?5:0),c:clamp(50+(RG[rg].maj===rl?10:0)+C.c),e:C.e,rec:{}});
+    setQi(0);setFb(null);setPh("born");window.scrollTo(0,0);
+  };
+  const choose=o=>{
+    const q=QS[qi];
+    const ns={m:st.m+o.m,h:clamp(st.h+o.h),c:clamp(st.c+o.c),e:st.e+o.e,rec:{...st.rec}};
+    if(q.rk&&o.rec)ns.rec[q.rk]=o.rec;
+    setSt(ns);setFb({o,note:cfg.note,dh:ns.h-st.h,dc:ns.c-st.c});
+  };
+  const next=()=>{setFb(null);window.scrollTo(0,0);if(qi>=7)setPh("end");else setQi(qi+1)};
+  if(ph==="home")return <main className="max-w-3xl mx-auto px-4 py-12 text-center">
+    <div className="saf flex justify-center"><Ic n="Waves" size={56}/></div>
+    <h1 className="text-4xl md:text-5xl font-black ind mt-3">恆河畔的十字路口</h1>
+    <h2 className="serif text-2xl md:text-3xl font-bold mt-1">南亞人生模擬器（高中進階版）</h2>
+    <p className="muted mt-4 max-w-xl mx-auto">系統會隨機分配你的出生地區、宗教與家庭背景。8 個人生階段中，每個選擇都有代價，沒有完美的答案。請用地理與文化的視角，理解同一片土地上不同命運的成因。</p>
+    <button className="btn mt-8 text-xl" onClick={draw}><Ic n="Dices" size={24}/>開始新人生</button>
+  </main>;
+  if(ph==="born"){const g=RG[x0.rg],r=RL[x0.rl],c=CL[x0.cl];
+    return <main className="max-w-3xl mx-auto px-4 py-8">
+      <h2 className="serif text-3xl font-black ind flex items-center gap-2"><Ic n="Dices" size={32}/>你的出生抽卡結果</h2>
+      <div className="space-y-4 mt-5">
+       <div className="card p-5"><div className="saf flex items-center gap-2 font-bold text-xl"><Ic n={g.icon} size={26}/>出生地區：{g.name}</div><div className="mt-2">{g.tags.map(t=><span key={t} className="chip">{t}</span>)}</div></div>
+       <div className="card p-5"><div className="saf flex items-center gap-2 font-bold text-xl"><Ic n={r.icon} size={26}/>宗教信仰：{r.name}（{r.en}）</div><p className="mt-1 muted text-base">在你的出生地區，這是{g.maj===x0.rl?"在地的多數宗教":"少數宗教社群，互助網絡較小、內部凝聚力通常更高"}。</p></div>
+       <div className="card p-5"><div className="saf flex items-center gap-2 font-bold text-xl"><Ic n={c.icon} size={26}/>家庭背景：{c.name}</div>
+        {x0.rl==="h"&&<p className="mt-1 muted text-base">【結構張力】憲法已廢除種姓歧視並實施「保留制度」保障弱勢群體的教育與公職名額，但鄉村通婚與社會網絡仍受瓦爾納／迦提（Jati）的隱性影響。</p>}</div>
+      </div>
+      <p className="mt-4">起始狀態：資本 {R(st.m)}、身心健康 {st.h}%、社群認同 {st.c}%。</p>
+      <button className="btn mt-5" onClick={()=>{setPh("play");window.scrollTo(0,0)}}>進入這個人生<Ic n="ArrowRight" size={20}/></button>
+    </main>}
+  if(ph==="end"){
+    const g=RG[x0.rg],r=RL[x0.rl],c=CL[x0.cl],rec=st.rec;
+    const job=rec["職業"]||"";const jk=job.startsWith("BPO")?"BPO":job.startsWith("成衣")?"RMG":"CROP";
+    const concepts=[CONCEPT[x0.rg],CONCEPT[x0.rl],CONCEPT[jk]];
+    const rows=[["出生地區",g.name],["宗教信仰",r.name],["家庭背景",c.name],["教育路徑",rec["教育與遷徙"]],["職業",rec["職業"]],["飲食與信仰實踐",rec["飲食與信仰實踐"]],["婚姻型態",rec["婚姻型態"]],["融資策略",rec["融資策略"]],["環境因應",rec["環境調適"]],["終章儀式",rec["終章儀式"]]];
+    return <div><Dash st={st}/><main className="max-w-3xl mx-auto px-4 py-6">
+      <div className="card p-6 md:p-8">
+        <div className="saf flex items-center gap-3"><Ic n="ScrollText" size={34}/><h1 className="text-3xl font-black">生命史田野檔案卡</h1></div>
+        <p className="muted">恆河畔的十字路口：南亞人生模擬器</p>
+        <dl className="mt-4 grid md:grid-cols-2 gap-x-6">{rows.map(([k,v])=><div key={k} className="py-1.5 border-b" style={{borderColor:"var(--edge)"}}><dt className="text-sm muted">{k}</dt><dd className="font-bold">{v||"—"}</dd></div>)}</dl>
+        <div className="grid grid-cols-3 gap-3 my-5 text-center">{[["最終資本",R(st.m)],["身心健康",st.h+"%"],["社群認同",st.c+"%"]].map(([a,b])=><div key={a} className="card p-3"><div className="text-sm muted">{a}</div><div className="serif text-lg md:text-xl font-black">{b}</div></div>)}</div>
+        <h2 className="serif text-2xl font-bold ind mb-3">本輪體驗揭示的 3 個南亞人文與自然地理核心概念</h2>
+        <ol className="space-y-3">{concepts.map((p,i)=><li key={i} className="card p-4"><div className="font-bold">{i+1}. {p[0]}</div><p className="mt-1">{p[1]}</p></li>)}</ol>
+      </div>
+      <p className="muted text-sm mt-3">小提醒：可直接截圖上方檔案卡繳交作業。人生沒有標準答案，不同選擇的代價，正是這份田野紀錄的重點。</p>
+      <button className="btn mt-4" onClick={()=>setPh("home")}><Ic n="RotateCcw" size={20}/>重新投胎（挑戰不同宗教與出生地）</button>
+    </main></div>;
+  }
+  const q=QS[qi];
+  return <div><Dash st={st}/><main className="max-w-3xl mx-auto px-4 pb-8">
+    <Timeline s={q.s}/>
+    <div className="flex items-center justify-between muted text-base mb-2"><span>第 {qi+1} / 8 題　{q.a} 歲：{q.tag}</span><span className="hidden md:inline">{RG[x0.rg].short}・{RL[x0.rl].name}</span></div>
+    <div className="card p-5 md:p-6 mb-4"><div className="saf flex items-center gap-2 mb-1"><Ic n={q.icon} size={26}/><h2 className="serif text-xl font-bold">{q.tag}</h2></div><p className="text-xl leading-relaxed serif font-semibold">{cfg.scene}</p></div>
+    <div className="space-y-3">{cfg.opts.map((o,i)=><button key={i} className="card opt text-lg md:text-xl" disabled={!!fb} onClick={()=>choose(o)}>{o.t}</button>)}</div>
+    {fb&&<div className="fixed inset-0 z-30 flex items-end md:items-center justify-center p-3" style={{background:"rgba(10,12,28,.62)"}} role="dialog" aria-modal="true" aria-label="地理與文化視角解析">
+      <div className="card p-5 md:p-7 max-w-2xl w-full max-h-[92vh] overflow-y-auto">
+        <div className="saf flex items-center gap-2 font-black serif text-2xl"><Ic n="BookOpen" size={28}/>地理與文化視角解析</div>
+        <p className="muted text-sm mt-1">你選了：{fb.o.t}</p>
+        <p className="mt-3 text-lg">{fb.o.out}</p>
+        <div className="card p-3 mt-4 text-base flex flex-wrap gap-x-5">
+          <span>資本 <b className={fb.o.m>=0?"good":"bad"}>{sg(fb.o.m)}</b></span>
+          <span>身心健康 <b className={fb.dh>=0?"good":"bad"}>{sg(fb.dh)}%</b></span>
+          <span>社群認同 <b className={fb.dc>=0?"good":"bad"}>{sg(fb.dc)}%</b></span>
+        </div>
+        <div className="mt-4 p-4 rounded-lg" style={{borderLeft:"5px solid var(--saf)",background:"var(--bg)"}}><div className="font-bold ind mb-1">學習筆記</div><p className="text-base">{fb.note}</p></div>
+        <button className="btn mt-5" onClick={next} autoFocus>{qi>=7?"查看生命史田野檔案卡":"進入下一人生階段"}<Ic n="ArrowRight" size={20}/></button>
+      </div></div>}
+  </main></div>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
